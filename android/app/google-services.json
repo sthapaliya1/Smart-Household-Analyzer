@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "314473930890",
+    "project_id": "mjones141-cmsc5303-flutter",
+    "storage_bucket": "mjones141-cmsc5303-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314473930890:android:ab377c970705a58c188d73",
+        "android_client_info": {
+          "package_name": "com.example.lesson6"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAopAgOs1R3BftYw37-Ph7L3ICyQ4Zxqp4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314473930890:android:f3b38321a16d3cc7188d73",
+        "android_client_info": {
+          "package_name": "com.example.smart_household_analyzer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAopAgOs1R3BftYw37-Ph7L3ICyQ4Zxqp4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
