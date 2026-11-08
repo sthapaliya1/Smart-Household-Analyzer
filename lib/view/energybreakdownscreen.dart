@@ -109,6 +109,150 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
     }
   }
 
+  // Donut chart sized to the available width.
+  Widget buildDonut(double size) {
+    return SizedBox(
+      width: size,
+      height: size,
+
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            painter: EnergyDonutPainter(
+              values: categoryUsage,
+              colors: categoryColors,
+            ),
+            child: const SizedBox.expand(),
+          ),
+
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                totalUsage.toStringAsFixed(2),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const Text(
+                'kWh Total',
+                style: TextStyle(fontSize: 12, color: Colors.blueGrey),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildLegendItem(int index) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            margin: const EdgeInsets.only(top: 3),
+
+            decoration: BoxDecoration(
+              color: categoryColors[index],
+              shape: BoxShape.circle,
+            ),
+          ),
+
+          const SizedBox(width: 6),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  categoryNames[index],
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                const SizedBox(height: 3),
+
+                Text(
+                  '${(categoryUsage[index] / totalUsage * 100).toStringAsFixed(1)}%',
+                  style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Phones: donut on top, legend in two columns underneath.
+  // Wider screens: donut and legend side by side.
+  Widget buildDistributionChart() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width = constraints.maxWidth;
+
+        if (width < 480) {
+          final double donutSize = math.min(width, 260);
+
+          return Column(
+            children: [
+              buildDonut(donutSize),
+
+              const SizedBox(height: 16),
+
+              for (int row = 0; row < categoryUsage.length; row += 2)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: buildLegendItem(row)),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: row + 1 < categoryUsage.length
+                          ? buildLegendItem(row + 1)
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+            ],
+          );
+        }
+
+        final double donutSize = math.min(width * 0.5, 300);
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            buildDonut(donutSize),
+
+            const SizedBox(width: 24),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int index = 0; index < categoryUsage.length; index++)
+                    buildLegendItem(index),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -118,9 +262,11 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
         backgroundColor: Colors.white,
         title: const Text(
           'Energy Breakdown',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: 'Roboto',
-            fontSize: 30,
+            fontSize: 24,
             color: Colors.black,
           ),
         ),
@@ -167,33 +313,39 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
                         ),
                       ),
 
-                      InkWell(
-                        onTap: chooseDate,
-                        borderRadius: BorderRadius.circular(8),
+                      Flexible(
+                        child: InkWell(
+                          onTap: chooseDate,
+                          borderRadius: BorderRadius.circular(8),
 
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.calendar_month,
-                              color: Color(0xFF09510A),
-                            ),
-
-                            const SizedBox(width: 6),
-
-                            Text(
-                              formatDate(selectedDate),
-                              style: const TextStyle(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month,
                                 color: Color(0xFF09510A),
-                                fontWeight: FontWeight.w500,
                               ),
-                            ),
 
-                            const Icon(
-                              Icons.arrow_drop_down,
-                              color: Color(0xFF09510A),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+
+                              Flexible(
+                                child: Text(
+                                  formatDate(selectedDate),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF09510A),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+
+                              const Icon(
+                                Icons.arrow_drop_down,
+                                color: Color(0xFF09510A),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -241,109 +393,7 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
 
                   const SizedBox(height: 20),
 
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 2),
-
-                      SizedBox(
-                        width: 300,
-                        height: 300,
-
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            CustomPaint(
-                              painter: EnergyDonutPainter(
-                                values: categoryUsage,
-                                colors: categoryColors,
-                              ),
-                              child: const SizedBox.expand(),
-                            ),
-
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  totalUsage.toStringAsFixed(2),
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-
-                                const Text(
-                                  'kWh Total',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.blueGrey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(width: 300),
-
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (
-                              int index = 0;
-                              index < categoryUsage.length;
-                              index++
-                            )
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    margin: const EdgeInsets.only(top: 3),
-
-                                    decoration: BoxDecoration(
-                                      color: categoryColors[index],
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-
-                                  SizedBox(width: 6),
-
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          categoryNames[index],
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-
-                                        SizedBox(height: 3),
-
-                                        Text(
-                                          '${(categoryUsage[index] / totalUsage * 100).toStringAsFixed(1)}%',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.blueGrey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  buildDistributionChart(),
 
                   SizedBox(height: 8),
 
@@ -662,14 +712,17 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
                   SizedBox(height: 16),
 
                   SizedBox(
-                    width: 1000,
-                    child: GridView.count(
-                      crossAxisCount: 2,
+                    width: double.infinity,
+                    child: GridView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 30,
-                      mainAxisSpacing: 30,
-                      childAspectRatio: 2.5,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            mainAxisExtent: 96,
+                          ),
 
                       children: [
                         for (
@@ -702,24 +755,29 @@ class _EnergyBreakdownScreenstate extends State<Energybreakdownscreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    categoryNames[index],
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w500,
+                                  Flexible(
+                                    child: Text(
+                                      categoryNames[index],
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
 
                                   const SizedBox(height: 3),
 
-                                  Text(
-                                    '${categoryUsage[index].toStringAsFixed(2)} kWh',
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      '${categoryUsage[index].toStringAsFixed(2)} kWh',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ],

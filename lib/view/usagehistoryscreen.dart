@@ -155,9 +155,11 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
         backgroundColor: Colors.white,
         title: const Text(
           'Usage History',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: 'Roboto',
-            fontSize: 30,
+            fontSize: 24,
             color: Colors.black,
           ),
         ),
@@ -276,9 +278,13 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
 
                         const SizedBox(width: 10),
 
-                        Text(
-                          formatDate(selectedDate),
-                          style: const TextStyle(fontSize: 15),
+                        Flexible(
+                          child: Text(
+                            formatDate(selectedDate),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15),
+                          ),
                         ),
 
                         const Icon(
@@ -320,13 +326,18 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
 
                   const SizedBox(height: 20),
 
-                  GridView.count(
-                    crossAxisCount: 2,
+                  // Fixed tile height instead of an aspect ratio, so tiles
+                  // don't get too short to hold their text on narrow phones.
+                  GridView(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    childAspectRatio: 2.5,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 15,
+                          mainAxisSpacing: 15,
+                          mainAxisExtent: 84,
+                        ),
 
                     children: [
                       for (final item in [
@@ -355,23 +366,23 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                             border: Border.all(color: Colors.grey.shade300),
                           ),
 
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                item[0],
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.blueGrey,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  item[0],
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.blueGrey,
+                                  ),
                                 ),
-                              ),
 
-                              const SizedBox(height: 5),
+                                const SizedBox(height: 5),
 
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
+                                Text(
                                   item[1],
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
@@ -379,8 +390,8 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                     ],
@@ -575,9 +586,12 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                         ),
                       ),
 
-                      Text(
-                        'Energy (kWh)',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Text(
+                          'Energy (kWh)',
+                          textAlign: TextAlign.end,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -592,7 +606,12 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                         children: [
                           Expanded(child: Text(getTimeLabel(i))),
 
-                          Text('${energyUsage[i].toStringAsFixed(2)} kWh'),
+                          Flexible(
+                            child: Text(
+                              '${energyUsage[i].toStringAsFixed(2)} kWh',
+                              textAlign: TextAlign.end,
+                            ),
+                          ),
                         ],
                       ),
                     ),

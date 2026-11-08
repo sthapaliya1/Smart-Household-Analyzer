@@ -86,7 +86,7 @@ class CreateAccountState extends State<CreateAccountScreen> {
                     value: model.showPasswords,
                     onChanged: con.showHidePasswords,
                   ),
-                  const Text('Show passwords'),
+                  const Flexible(child: Text('Show passwords')),
                 ],
               ),
 

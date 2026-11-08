@@ -118,9 +118,11 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
         backgroundColor: Colors.white,
         title: const Text(
           'Energy Predictions',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: 'Roboto',
-            fontSize: 30,
+            fontSize: 24,
             color: Colors.black,
           ),
         ),
@@ -310,13 +312,18 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                     const SizedBox(height: 20),
 
-                    GridView.count(
-                      crossAxisCount: 2,
+                    // Fixed tile height instead of an aspect ratio, so tiles
+                    // don't get too short to hold their text on narrow phones.
+                    GridView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 2.4,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            mainAxisExtent: 84,
+                          ),
 
                       children: [
                         for (final item in [
@@ -336,23 +343,23 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                               border: Border.all(color: Colors.grey.shade300),
                             ),
 
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  item[0],
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blueGrey,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    item[0],
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.blueGrey,
+                                    ),
                                   ),
-                                ),
 
-                                const SizedBox(height: 6),
+                                  const SizedBox(height: 6),
 
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
+                                  Text(
                                     item[1],
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
@@ -360,8 +367,8 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                       ],
