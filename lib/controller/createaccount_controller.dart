@@ -47,6 +47,10 @@ class CreateAccountController {
         password: state.model.password!,
       );
 
+      // Firebase auto-signs the new user in. Sign out so StartDispatcher
+      // shows the Sign In screen instead of the Welcome screen.
+      await firebaseSignOut();
+
       accountCreated = true;
     } on FirebaseAuthException catch (e) {
       if (state.mounted) {
@@ -73,6 +77,11 @@ class CreateAccountController {
     }
 
     if (accountCreated && state.mounted) {
+      showSnackbar(
+        context: state.context,
+        message: 'Account created! Please sign in.',
+        seconds: 4,
+      );
       Navigator.of(state.context).pop();
     }
   }

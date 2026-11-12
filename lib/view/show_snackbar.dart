@@ -3,20 +3,16 @@ import 'package:flutter/material.dart';
 void showSnackbar({
   required BuildContext context,
   required String message,
-  int? seconds,
+  int seconds = 3,
 }) {
-  final snackBar = SnackBar(
-    content: Text(message),
+  final messenger = ScaffoldMessenger.of(context);
 
-    duration: Duration(seconds: seconds ?? 3),
-
-    action: SnackBarAction(
-      label: 'OK',
-      onPressed: () {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      },
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: Duration(seconds: seconds),
+      action: SnackBarAction(label: 'OK', onPressed: () {}),
     ),
   );
-
-  ScaffoldMessenger.of(context).showSnackBar(snackBar);
 }
