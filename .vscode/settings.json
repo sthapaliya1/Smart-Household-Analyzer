@@ -1,3 +1,10 @@
+
 {
-    "cmake.sourceDirectory": "/Users/dipendra/Desktop/smart_household_analyzer/windows/runner"
+    "cmake.sourceDirectory": "${workspaceFolder}/windows/runner",
+
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend"
+    ]
 }
