@@ -147,30 +147,7 @@ The exact filenames and classes should be checked against the current repository
 
 ---
 
-## 6. API Documentation
-
-The API routes should be documented using the actual definitions in `backend/main.py`.
-
-| API Function           | HTTP Method    | Endpoint  |
-| ---------------------- | -------------- | --------- |
-| Historical consumption | To verify      | To verify |
-| LSTM prediction        | To verify      | To verify |
-| Backend health check   | If implemented | To verify |
-
-For each route, record:
-
-- HTTP method
-- Endpoint path
-- Required parameters
-- Sample request
-- Sample response
-- Error responses
-
-This helps developers understand how the Flutter frontend and Python backend communicate.
-
----
-
-## 7. Development Setup
+## 6. Development Setup
 
 ### Python Backend
 
@@ -228,7 +205,7 @@ For Android emulators, iOS simulators, physical devices, and web browsers, backe
 
 ---
 
-## 8. Error Handling
+## 7. Error Handling
 
 The application should handle situations such as:
 
@@ -244,7 +221,7 @@ Expected error messages and recovery behavior should be verified during final in
 
 ---
 
-## 9. Historical Data and Forecasting
+## 8. Historical Data and Forecasting
 
 EcoPulse distinguishes between historical readings and predicted consumption.
 
@@ -264,28 +241,8 @@ The application should not label predicted values as actual observed electricity
 
 ---
 
-## 10. Limitations and Future Improvements
 
-Current architectural limitations include:
-
-- Dependence on historical data
-- No automatic live smart-meter integration
-- Forecast uncertainty
-- Requirement for the Python backend to be running and reachable
-- Dependence on available model and preprocessing artifacts
-
-Potential improvements include:
-
-- Cloud backend deployment
-- Real-time data integration
-- API authentication where appropriate
-- Automated integration testing
-- Better error handling and response validation
-- Model monitoring and retraining
-
----
-
-## 11. Conclusion
+## 9. Conclusion
 
 The EcoPulse backend integration connects Flutter application features with Python-based historical electricity processing and LSTM forecasting.
 
