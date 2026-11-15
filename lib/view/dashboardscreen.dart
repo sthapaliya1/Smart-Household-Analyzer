@@ -1,14 +1,94 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../services/historical_data_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<StatefulWidget> createState() => _DashboardScreenstate();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenstate extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> {
+  static const Color ecoGreen = Color(0xFF09510A);
+
   DateTime selectedDate = DateTime(2006, 12, 17);
+
+  bool isLoading = false;
+  String? errorMessage;
+
+  Map<String, dynamic>? dashboardData;
+
+  static String get apiBaseUrl {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000';
+    }
+
+    return 'http://127.0.0.1:8000';
+  }
+
+  late final HistoricalDataService historicalService = HistoricalDataService(
+    baseUrl: apiBaseUrl,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    loadDashboardData();
+  }
+
+  String formatApiDate(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+
+    return '$year-$month-$day';
+  }
+
+  String formatDisplayDate(DateTime date) {
+    return '${date.month}/${date.day}/${date.year}';
+  }
+
+  double numberValue(dynamic value) {
+    if (value is num) {
+      return value.toDouble();
+    }
+
+    return 0.0;
+  }
+
+  Future<void> loadDashboardData() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+      dashboardData = null;
+    });
+
+    try {
+      final result = await historicalService.getDailySummary(
+        formatApiDate(selectedDate),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        dashboardData = result;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = error.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   Future<void> chooseDate() async {
     final DateTime? picked = await showDatePicker(
@@ -22,7 +102,50 @@ class _DashboardScreenstate extends State<DashboardScreen> {
       setState(() {
         selectedDate = picked;
       });
+
+      await loadDashboardData();
     }
+  }
+
+  Widget buildSummaryCard({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: iconColor, size: 30),
+
+          const SizedBox(height: 10),
+
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14),
+          ),
+
+          const SizedBox(height: 8),
+
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget buildEnergyCategory(
@@ -31,9 +154,12 @@ class _DashboardScreenstate extends State<DashboardScreen> {
     double totalUsage,
     Color barColor,
   ) {
+    final progress = totalUsage > 0
+        ? (energyUsage / totalUsage).clamp(0.0, 1.0)
+        : 0.0;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,9 +185,7 @@ class _DashboardScreenstate extends State<DashboardScreen> {
           const SizedBox(height: 8),
 
           LinearProgressIndicator(
-            value: totalUsage > 0
-                ? (energyUsage / totalUsage).clamp(0.0, 1.0)
-                : 0.0,
+            value: progress,
             minHeight: 10,
             backgroundColor: Colors.grey.shade200,
             color: barColor,
@@ -72,12 +196,117 @@ class _DashboardScreenstate extends State<DashboardScreen> {
     );
   }
 
+  Widget buildNavigationCard({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+    required String actionText,
+    required String route,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: iconColor),
+
+              const SizedBox(width: 10),
+
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            description,
+            style: const TextStyle(fontSize: 14, color: Colors.blueGrey),
+          ),
+
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+
+          InkWell(
+            onTap: () {
+              Navigator.pushNamed(context, route);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    actionText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.blueGrey,
+                    ),
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  const Icon(
+                    Icons.arrow_forward,
+                    color: Colors.blueGrey,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final data = dashboardData;
+
+    final totalUsage = numberValue(data?['total_energy_kwh']);
+
+    final averagePower = numberValue(data?['average_power_kw']);
+
+    final peakPower = numberValue(data?['peak_power_kw']);
+
+    final validHours = (data?['valid_hours'] as num?)?.toInt() ?? 0;
+
+    final isComplete = data?['is_complete'] == true;
+
+    final breakdownComplete = data?['breakdown_complete'] == true;
+
+    final highestCategory =
+        data?['highest_category'] as String? ?? 'Unavailable';
+
+    final categories =
+        (data?['categories_kwh'] as Map?)?.cast<String, dynamic>() ??
+        <String, dynamic>{};
+
     return Scaffold(
+      backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: Text(
+        title: const Text(
           'Dashboard',
           style: TextStyle(
             fontFamily: 'Roboto',
@@ -102,16 +331,15 @@ class _DashboardScreenstate extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
+            // Historical date selection
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 12),
               padding: const EdgeInsets.all(12),
-
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.black),
               ),
-
               child: Row(
                 children: [
                   const Expanded(
@@ -125,25 +353,23 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                   ),
 
                   InkWell(
-                    onTap: chooseDate,
+                    onTap: isLoading ? null : chooseDate,
                     borderRadius: BorderRadius.circular(8),
-
                     child: Padding(
                       padding: const EdgeInsets.all(6),
-
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.calendar_month, color: Colors.blue),
+                          const Icon(Icons.calendar_month, color: ecoGreen),
 
                           const SizedBox(width: 6),
 
                           Text(
-                            '${selectedDate.month}/${selectedDate.day}/${selectedDate.year}',
-                            style: const TextStyle(color: Colors.blue),
+                            formatDisplayDate(selectedDate),
+                            style: const TextStyle(color: ecoGreen),
                           ),
 
-                          const Icon(Icons.arrow_drop_down, color: Colors.blue),
+                          const Icon(Icons.arrow_drop_down, color: ecoGreen),
                         ],
                       ),
                     ),
@@ -154,323 +380,266 @@ class _DashboardScreenstate extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
+            // Loading indicator
+            if (isLoading) ...[
+              const Center(child: CircularProgressIndicator(color: ecoGreen)),
+              const SizedBox(height: 20),
+            ],
 
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
+            // Error message with retry action
+            if (errorMessage != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3F3),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.error_outline, color: Colors.red),
 
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.black, width: 1),
-                      ),
+                    const SizedBox(height: 8),
 
-                      child: const Column(
-                        children: [
-                          Icon(Icons.bolt, color: Colors.blue, size: 30),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
 
-                          SizedBox(height: 10),
+                    const SizedBox(height: 12),
 
-                          Text('Total Usage'),
+                    OutlinedButton(
+                      onPressed: loadDashboardData,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
 
-                          SizedBox(height: 8),
+            // Display real measurements
+            if (data != null) ...[
+              if (!isComplete) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7E8),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Partial data: $validHours of 24 '
+                    'hours have valid readings. '
+                    'Totals exclude missing hours.',
+                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                  ),
+                ),
 
-                          Text(
-                            '24.5 kWh',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                const SizedBox(height: 16),
+              ],
+
+              // Summary metrics
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: buildSummaryCard(
+                        icon: Icons.bolt,
+                        iconColor: Colors.blue,
+                        title: 'Total Usage',
+                        value: '${totalUsage.toStringAsFixed(2)} kWh',
                       ),
                     ),
-                  ),
 
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
 
-                  // highest category
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.black, width: 1),
-                      ),
-
-                      child: const Column(
-                        children: [
-                          Icon(
-                            Icons.category_outlined,
-                            color: Colors.green,
-                            size: 30,
-                          ),
-
-                          SizedBox(height: 10),
-
-                          Text('Highest Category'),
-
-                          SizedBox(height: 8),
-
-                          Text(
-                            'Cooling',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                    Expanded(
+                      child: buildSummaryCard(
+                        icon: Icons.category_outlined,
+                        iconColor: Colors.green,
+                        title: 'Highest Category',
+                        value: highestCategory,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 50),
-
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-
-              padding: const EdgeInsets.all(20),
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black, width: 1),
-                borderRadius: BorderRadius.circular(12),
+                  ],
+                ),
               ),
 
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Energy Overview',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
+              const SizedBox(height: 16),
 
-                  const SizedBox(height: 8),
+              // Additional measured metrics
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: buildSummaryCard(
+                        icon: Icons.speed,
+                        iconColor: ecoGreen,
+                        title: 'Average Power',
+                        value: '${averagePower.toStringAsFixed(2)} kW',
+                      ),
+                    ),
 
-                  const Text(
-                    'Electricity consumption by category',
-                    style: TextStyle(fontSize: 14, color: Colors.blueGrey),
-                  ),
+                    const SizedBox(width: 12),
 
-                  const SizedBox(height: 20),
+                    Expanded(
+                      child: buildSummaryCard(
+                        icon: Icons.trending_up,
+                        iconColor: Colors.orange,
+                        title: 'Peak Hour',
+                        value: '${peakPower.toStringAsFixed(2)} kW',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
-                  buildEnergyCategory('Kitchen', 2.03, 56.51, Colors.orange),
+              const SizedBox(height: 30),
 
-                  buildEnergyCategory(
-                    'Laundry & Utility',
-                    4.19,
-                    56.51,
-                    Colors.green,
-                  ),
+              // Energy overview
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(12),
+                ),
 
-                  buildEnergyCategory(
-                    'Water Heating & AC',
-                    13.34,
-                    56.51,
-                    Colors.blue,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Energy Overview',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
 
-                  buildEnergyCategory(
-                    'Other / Unmetered',
-                    36.95,
-                    56.51,
-                    Colors.purple,
-                  ),
+                    const SizedBox(height: 8),
 
-                  const SizedBox(height: 12),
+                    const Text(
+                      'Electricity consumption by category',
+                      style: TextStyle(fontSize: 14, color: Colors.blueGrey),
+                    ),
 
-                  InkWell(
-                    onTap: () {
-                      Navigator.pushNamed(context, '/energy-breakdown');
-                    },
+                    const SizedBox(height: 20),
 
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    buildEnergyCategory(
+                      'Kitchen',
+                      numberValue(categories['Kitchen']),
+                      totalUsage,
+                      Colors.orange,
+                    ),
 
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    buildEnergyCategory(
+                      'Laundry & Utility',
+                      numberValue(categories['Laundry & Utility']),
+                      totalUsage,
+                      Colors.green,
+                    ),
 
-                        children: const [
-                          Text(
-                            'View Energy Breakdown',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
+                    buildEnergyCategory(
+                      'Water Heating & AC',
+                      numberValue(categories['Water Heating & AC']),
+                      totalUsage,
+                      Colors.blue,
+                    ),
+
+                    if (breakdownComplete)
+                      buildEnergyCategory(
+                        'Other / Unmetered',
+                        numberValue(categories['Other / Unmetered']),
+                        totalUsage,
+                        Colors.purple,
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          'Full category breakdown unavailable '
+                          'because some sub-meter readings '
+                          'are missing.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
+                      ),
+
+                    const SizedBox(height: 12),
+
+                    InkWell(
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          '/energy-breakdown',
+                          arguments: selectedDate,
+                        );
+                      },
+
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'View Energy Breakdown',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF416DBA),
+                              ),
+                            ),
+
+                            SizedBox(width: 8),
+
+                            Icon(
+                              Icons.arrow_forward,
                               color: Color(0xFF416DBA),
+                              size: 20,
                             ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(
-                            Icons.arrow_forward,
-                            color: Color(0xFF416DBA),
-                            size: 20,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+
+              const SizedBox(height: 20),
+            ],
+
+            // Usage History navigation
+            buildNavigationCard(
+              icon: Icons.bar_chart,
+              iconColor: Colors.blueGrey,
+              title: 'Usage History',
+              description:
+                  'Explore how household electricity '
+                  'consumption changes over time.',
+              actionText: 'View Usage History',
+              route: '/usage-history',
             ),
 
             const SizedBox(height: 20),
 
-            // usage history
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              padding: const EdgeInsets.all(20),
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black, width: 1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // title and icon
-                  const Row(
-                    children: [
-                      Icon(Icons.bar_chart, color: Colors.blueGrey),
-                      SizedBox(width: 10),
-                      Text(
-                        'Usage History',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  const Text(
-                    'Explore how household electricity consumption changes over time.',
-                    style: TextStyle(fontSize: 14, color: Colors.blueGrey),
-                  ),
-
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 8),
-
-                  // clickable navigation row
-                  InkWell(
-                    onTap: () {
-                      Navigator.pushNamed(context, '/usage-history');
-                    },
-
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'View Usage History',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.blueGrey,
-                            ),
-                          ),
-
-                          SizedBox(width: 8),
-
-                          Icon(
-                            Icons.arrow_forward,
-                            color: Colors.blueGrey,
-                            size: 20,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // energy prediction container
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              padding: const EdgeInsets.all(20),
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black, width: 1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.trending_up, color: Colors.green),
-                      SizedBox(width: 10),
-                      Text(
-                        'Energy Prediction',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  const Text(
-                    'Explore estimated future electricity consumption using an LSTM model.',
-                    style: TextStyle(fontSize: 14, color: Colors.blueGrey),
-                  ),
-
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 8),
-
-                  InkWell(
-                    onTap: () {
-                      Navigator.pushNamed(context, '/predictions');
-                    },
-
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'View Predictions',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.blueGrey,
-                            ),
-                          ),
-
-                          SizedBox(width: 8),
-
-                          Icon(
-                            Icons.arrow_forward,
-                            color: Colors.blueGrey,
-                            size: 20,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            // Energy Prediction navigation
+            buildNavigationCard(
+              icon: Icons.trending_up,
+              iconColor: Colors.green,
+              title: 'Energy Prediction',
+              description:
+                  'Explore estimated future electricity '
+                  'consumption using an LSTM model.',
+              actionText: 'View Predictions',
+              route: '/predictions',
             ),
           ],
         ),
