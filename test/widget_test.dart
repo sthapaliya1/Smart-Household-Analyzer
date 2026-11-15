@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:smart_household_analyzer/controller/prediction_api.dart';
 import 'package:smart_household_analyzer/view/createaccount_screen.dart';
 import 'package:smart_household_analyzer/view/dashboardscreen.dart';
 import 'package:smart_household_analyzer/view/energybreakdownscreen.dart';
@@ -12,6 +13,8 @@ import 'package:smart_household_analyzer/view/predictionscreen.dart';
 import 'package:smart_household_analyzer/view/signin_screen.dart';
 import 'package:smart_household_analyzer/view/usagehistoryscreen.dart';
 import 'package:smart_household_analyzer/view/welcomescreen.dart';
+
+import 'fake_prediction_api.dart';
 
 const _sizes = <String, Size>{
   'small phone 320x568': Size(320, 568),
@@ -30,7 +33,16 @@ final _screens = <String, Widget Function()>{
   'DashboardScreen': () => const DashboardScreen(),
   'EnergyBreakdownScreen': () => const Energybreakdownscreen(),
   'UsageHistoryScreen': () => const UsageHistoryScreen(),
-  'PredictionScreen': () => const PredictionScreen(),
+  // The Predictions screen talks to the backend; use an in-memory fake.
+  'PredictionScreen': () => PredictionScreen(api: FakePredictionApi()),
+  'PredictionScreen (backend down)': () => PredictionScreen(
+    api: FakePredictionApi(
+      error: const PredictionApiException(
+        'Could not reach the forecast server at http://localhost:8000.',
+        unreachable: true,
+      ),
+    ),
+  ),
 };
 
 Future<void> _pumpScreen(
@@ -76,7 +88,8 @@ void main() {
           await _pumpScreen(tester, screen.value(), size.value, scale);
 
           // Reveal sections that are hidden until the user interacts.
-          await _tapIfPresent(tester, find.text('Preview Prediction'));
+          await _tapIfPresent(tester, find.text('Run Forecast'));
+          await _tapIfPresent(tester, find.text('1 Hour'));
           await _tapIfPresent(tester, find.text('30 Days'));
 
           expect(tester.takeException(), isNull);
