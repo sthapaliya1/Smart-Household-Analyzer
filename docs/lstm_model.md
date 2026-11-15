@@ -81,15 +81,18 @@ These include:
 - Hour sine and cosine
 - Day-of-week sine and cosine
 
-Example:
 
-\[
-Hour\_{sin}=\sin\left(\frac{2\pi \times Hour}{24}\right)
-\]
+**Example: Hour of Day Cyclical Encoding**
 
-\[
-Hour\_{cos}=\cos\left(\frac{2\pi \times Hour}{24}\right)
-\]
+The hour of day is transformed using sine and cosine functions:
+
+$$
+\text{Hour}_{sin} = \sin\left(\frac{2\pi \times \text{Hour}}{24}\right)
+$$
+
+$$
+\text{Hour}_{cos} = \cos\left(\frac{2\pi \times \text{Hour}}{24}\right)
+$$
 
 This allows the model to represent the cyclical relationship between hours such as 23:00 and 00:00.
 
@@ -249,18 +252,8 @@ Integration details are documented in `backend_integration.md`.
 
 ---
 
-## 9. Limitations
 
-- The training dataset represents historical measurements from a single household.
-- The original dataset ends in November 2010.
-- Future forecasts are estimates and are not actual observations.
-- Longer forecasting horizons can accumulate errors.
-- Predictions for other households may require new data and retraining.
-- Reliable forecasts beyond the training period depend on the inference strategy and available inputs.
-
----
-
-## 10. Future Improvements
+## 9. Future Improvements
 
 - Experiment with additional relevant input features.
 - Compare LSTM performance against other forecasting models.
@@ -271,7 +264,7 @@ Integration details are documented in `backend_integration.md`.
 
 ---
 
-## 11. Conclusion
+## 10. Conclusion
 
 The EcoPulse LSTM development process demonstrates the application of recurrent neural networks to household electricity consumption forecasting.
 
