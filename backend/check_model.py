@@ -1,59 +1,23 @@
+"""Sanity check: load the checkpoint and scaler and run one prediction.
 
-from pathlib import Path
+The model is built from the checkpoint's own saved config (hidden size,
+layers, ...), so this keeps working after the notebook is retrained with a
+different architecture.
+"""
 
-import torch
-import joblib
+import numpy as np
+import pandas as pd
 
-from model import LSTMModel
+from forecaster import MODEL_PATH, SCALER_PATH, forecast_consumption, load_bundle
 
+bundle = load_bundle(MODEL_PATH, SCALER_PATH)
+print("Checkpoint loaded:", MODEL_PATH.name)
+print("Checkpoint config:", bundle.config)
+print("LSTM weights loaded:", bundle.model)
+print("Scaler loaded:", type(bundle.scaler).__name__,
+      "range", bundle.scaler.data_min_[0], "-", bundle.scaler.data_max_[0], "kW")
 
-BASE_DIR = Path(__file__).resolve().parent
-
-MODEL_PATH = BASE_DIR / "models" / "lstm_model_cyclical.pth"
-SCALER_PATH = BASE_DIR / "models" / "scaler_cyclical.pkl"
-
-# Check files exist
-if not MODEL_PATH.is_file():
-    raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
-
-if not SCALER_PATH.is_file():
-    raise FileNotFoundError(f"Scaler not found: {SCALER_PATH}")
-
-# Load the saved checkpoint
-checkpoint = torch.load(
-    MODEL_PATH,
-    map_location="cpu",
-    weights_only=True
-)
-
-print("Checkpoint loaded successfully")
-
-# Display saved configuration, if present
-if isinstance(checkpoint, dict):
-    print("Checkpoint keys:", list(checkpoint.keys()))
-
-# Reconstruct the trained model
-model = LSTMModel(
-    input_size=5,
-    hidden_size=32,
-    num_layers=2,
-    output_size=1
-)
-
-# Retrieve trained weights
-if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
-    state_dict = checkpoint["model_state_dict"]
-else:
-    state_dict = checkpoint
-
-model.load_state_dict(state_dict)
-
-model.eval()
-
-print("LSTM weights loaded successfully")
-
-# Load fitted data scaler
-scaler = joblib.load(SCALER_PATH)
-
-print("Scaler loaded successfully")
-print("Scaler type:", type(scaler).__name__)
+# A flat 1 kW history is enough to prove the model runs end to end.
+history = np.full(bundle.sequence_length, 1.0)
+prediction = forecast_consumption(bundle, history, 1, pd.Timestamp("2010-01-01 23:00"))
+print(f"Next-hour prediction for a flat 1 kW history: {prediction[0]:.4f} kW")
