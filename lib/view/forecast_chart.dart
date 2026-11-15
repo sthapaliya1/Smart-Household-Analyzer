@@ -134,9 +134,13 @@ class ForecastChart extends StatelessWidget {
                     interval: data.labelInterval.toDouble(),
                     getTitlesWidget: (value, meta) {
                       final index = value.toInt();
+                      // fl_chart also labels the last x value; skip it
+                      // when it is off the interval so it can't crowd
+                      // its neighbour.
                       if (index < 0 ||
                           index >= data.labels.length ||
-                          value != index.toDouble()) {
+                          value != index.toDouble() ||
+                          index % data.labelInterval != 0) {
                         return const SizedBox.shrink();
                       }
                       return Padding(
