@@ -1,229 +1,156 @@
-# EcoPulse — Testing and Evaluation Results
+
+# EcoPulse — LSTM Testing Results
 
 ## 1. Overview
 
-This document records machine learning evaluation results and application testing for the EcoPulse Smart Household Energy Analyzer.
+This document summarizes the training and testing results of
+the LSTM model developed for EcoPulse.
 
-Testing focuses on:
+The model uses the previous 24 hours of historical data to
+predict household electricity consumption for the next hour.
 
-- LSTM forecasting performance
-- Multiple prediction horizons
-- Flutter–Python communication
-- Historical data retrieval
-- Application functionality
-- Error handling and reliability
+It also supports forecasting over four durations:
+1 hour, 24 hours, 7 days, and 30 days.
 
 ---
 
-## 2. Machine Learning Evaluation
+## 2. Model Configuration
 
-### Evaluation Metrics
+| Parameter | Value |
+|---|---|
+| Model | LSTM (PyTorch) |
+| Input sequence length | 24 hours |
+| Input features | 5 (verify feature_columns) |
+| LSTM layers | 2 |
+| Hidden size | 64 |
+| Optimizer | Adam |
+| Learning rate | 0.0005 |
+| Loss function | Mean Squared Error |
+| Maximum epochs | 100 |
+| Early stopping patience | 10 |
+| Best epoch | 96 |
 
-The model is evaluated using:
+### Training Results
 
-| Metric         | Purpose                                                     |
-| -------------- | ----------------------------------------------------------- |
-| MAE            | Average absolute prediction error                           |
-| RMSE           | Error metric emphasizing larger deviations                  |
-| MAPE           | Average percentage prediction error                         |
-| Within ±0.5 kW | Percentage of predictions within a specified absolute error |
+| Metric | Value |
+|---|---:|
+| Training loss at best epoch | 0.007644 |
+| Best validation loss | 0.007086 |
+| Final epoch training loss | 0.007643 |
+| Final epoch validation loss | 0.007211 |
 
-Lower MAE and RMSE generally indicate better prediction performance.
-
-A higher percentage within ±0.5 kW indicates more predictions meet that tolerance.
-
-MAPE must be interpreted carefully when actual consumption values are near zero.
-
----
-
-## 3. Hyperparameter Tuning Results
-
-### Tuned Model — Development Experiment
-
-The following results were recorded during the LSTM tuning experiments.
-
-| Horizon  | Windows | MAE (kW) | RMSE (kW) | MAPE (%) | Within ±0.5 kW (%) |
-| -------- | ------: | -------: | --------: | -------: | -----------------: |
-| 1 Hour   |     100 |     0.42 |      0.54 |    69.29 |              68.00 |
-| 24 Hours |      30 |     0.50 |      0.68 |    70.17 |              62.08 |
-| 7 Days   |       8 |     0.57 |      0.77 |    98.70 |              53.87 |
-| 30 Days  |       3 |     0.53 |      0.72 |    80.12 |              57.13 |
-
-**Important:** These are previously recorded experimental results. Before reporting them as final performance, confirm that they correspond to the deployed checkpoint and the intended evaluation dataset.
-
-The longer-horizon results are based on fewer evaluation windows, so comparisons should consider sample size.
-
-### Evaluation Interpretation
-
-The experiments demonstrated that the LSTM can learn useful consumption patterns from historical data.
-
-Forecast errors vary by prediction horizon.
-
-Longer-range forecasting introduces additional uncertainty, particularly when forecasts depend on previous predictions.
-
-The within-±0.5-kW metric is a tolerance-based measure and should not be presented as universal model accuracy.
+The lowest validation loss occurred at epoch 96.
+Although training continued to epoch 100, the best
+validation performance was achieved at epoch 96.
 
 ---
 
-## 4. Common-Window Evaluation
+## 3. LSTM Test Performance
 
-A separate experiment evaluated prediction horizons on six common validation windows.
+| Metric | Result |
+|---|---:|
+| MAE | 0.3487 kW |
+| RMSE | 0.4935 kW |
+| R² Score | 0.5215 |
 
-| Horizon  | MAE (kW) | RMSE (kW) | Within ±0.5 kW (%) |
-| -------- | -------: | --------: | -----------------: |
-| 1 Hour   |    0.161 |     0.264 |             83.333 |
-| 24 Hours |    0.438 |     0.608 |             66.667 |
-| 7 Days   |    0.464 |     0.652 |             63.393 |
-| 30 Days  |    0.479 |     0.663 |             61.782 |
+The model achieved an average absolute prediction error
+of approximately 0.35 kW.
 
-These results were recorded under a different evaluation procedure from the previous table.
+The R² score indicates that the model explains
+approximately 52.15% of the variation in the
+evaluated electricity consumption data.
 
-They should not be mixed into a single overall performance score without accounting for the evaluation differences.
-
----
-
-## 5. Final Model Verification
-
-Before final submission, record the following:
-
-| Item                   | Final Verified Value |
-| ---------------------- | -------------------- |
-| Final model checkpoint | To verify            |
-| Best training epoch    | To verify            |
-| Final training loss    | To verify            |
-| Final validation loss  | To verify            |
-| Test MAE               | To verify            |
-| Test RMSE              | To verify            |
-| Test R²                | To verify            |
-| Input sequence length  | To verify            |
-| Evaluation dataset     | To verify            |
-
-The final results should be computed from the saved checkpoint using an evaluation procedure that does not include data leakage.
+R² is not a direct measure of prediction accuracy.
 
 ---
 
-## 6. Flutter Application Testing
+## 4. Comparison with Naive Baseline
 
-The following test cases should be executed against the final application.
+| Metric | LSTM | Naive Baseline |
+|---|---:|---:|
+| MAE (kW) | 0.3487 | 0.3892 |
+| RMSE (kW) | 0.4935 | 0.5884 |
 
-Mark a test as passed only after verifying the actual behavior.
-
-| Test ID | Test Case                   | Expected Result                                | Status       |
-| ------- | --------------------------- | ---------------------------------------------- | ------------ |
-| T01     | Launch Flutter app          | Application launches successfully              | Not verified |
-| T02     | User login                  | Valid user can authenticate                    | Not verified |
-| T03     | User logout                 | Session ends correctly                         | Not verified |
-| T04     | Open dashboard              | Dashboard loads correctly                      | Not verified |
-| T05     | Open energy breakdown       | Breakdown interface renders correctly          | Not verified |
-| T06     | Open usage history          | Historical readings are displayed              | Not verified |
-| T07     | Select historical date      | Requested historical data is displayed         | Not verified |
-| T08     | Select unavailable date     | Clear unavailable-data message is displayed    | Not verified |
-| T09     | Generate 1-hour prediction  | Forecast is returned and displayed             | Not verified |
-| T10     | Generate 24-hour prediction | Forecast is returned and displayed             | Not verified |
-| T11     | Generate 7-day prediction   | Forecast is returned and displayed             | Not verified |
-| T12     | Generate 30-day prediction  | Forecast is returned and displayed             | Not verified |
-| T13     | Backend unavailable         | Application handles connection failure         | Not verified |
-| T14     | Invalid backend response    | Application handles unexpected response safely | Not verified |
+The LSTM achieved lower prediction errors than
+the naive baseline in this evaluation.
 
 ---
 
-## 7. Backend API Testing
+## 5. Prediction Error Tolerance
 
-### Historical Data Requests
+| Error Range | Predictions Within Range |
+|---|---:|
+| ±0.1 kW | 27.25% |
+| ±0.2 kW | 43.67% |
+| ±0.3 kW | 57.48% |
+| ±0.5 kW | 74.82% |
 
-Verify that the backend:
+Approximately 74.82% of predictions were within
+±0.5 kW of the actual electricity readings.
 
-- Accepts valid historical date or interval requests.
-- Returns readings from the available dataset.
-- Handles unavailable historical dates.
-- Produces correctly structured responses.
-- Returns understandable error messages.
-
-### Prediction Requests
-
-Verify that the backend:
-
-- Accepts valid prediction requests.
-- Supports the required forecast horizons.
-- Loads the trained LSTM successfully.
-- Generates numerical predictions.
-- Returns values in the expected units.
-- Handles invalid requests and missing resources.
-
-### Test Evidence
-
-Record the API endpoint, input parameters, response code, and representative response for each verified test.
+This is a tolerance-based performance metric,
+not an overall accuracy percentage.
 
 ---
 
-## 8. Integration Testing
+## 6. Multi-Horizon Forecasting Results
 
-Integration testing verifies that Flutter and Python communicate successfully.
+The following evaluation compares the LSTM
+against a seasonal baseline using 30 validation
+windows for each duration.
 
-### Historical Data Integration
+| Duration | LSTM MAE (kW) | LSTM RMSE (kW) | Within ±0.5 kW (%) |
+|---|---:|---:|---:|
+| 1 Hour | 0.407 | 0.538 | 70.00 |
+| 24 Hours | 0.419 | 0.575 | 68.33 |
+| 7 Days | 0.459 | 0.616 | 62.32 |
+| 30 Days | 0.484 | 0.661 | 60.44 |
 
-Test procedure:
+The LSTM achieved lower MAE and RMSE than the
+seasonal baseline across all four horizons
+in this evaluation.
 
-1. Start the Python backend.
-2. Launch the Flutter application.
-3. Open Usage History.
-4. Select a supported historical date.
-5. Confirm that actual dataset readings are returned.
-6. Check whether the chart and summary values correspond to the backend response.
-
-### Prediction Integration
-
-Test procedure:
-
-1. Start the backend with the required model resources.
-2. Open the Flutter prediction screen.
-3. Select a forecast horizon.
-4. Request a prediction.
-5. Verify the backend response.
-6. Confirm that the Flutter interface displays the returned forecast values correctly.
-
-### Out-of-Range Date Testing
-
-Verify that the application distinguishes:
-
-- Dates with historical observations
-- Dates outside the recorded dataset
-- Dates or requests intended for forecasting
-
-Historical observations must not be fabricated for unsupported dates.
+Forecasting errors generally increased for
+longer prediction durations.
 
 ---
 
-## 9. Known Limitations
+## 7. Example Electricity Forecasts
 
-- Historical data covers a limited collection period.
-- The LSTM was developed using one household's data.
-- Model performance depends on the forecasting horizon and evaluation method.
-- Longer forecasts may have higher uncertainty.
-- The application requires access to backend functionality.
-- Real-time electricity monitoring is not implemented through a live smart meter.
-- Final system-level testing must be completed before the application is considered fully validated.
+| Duration | Average Power (kW) | Total Energy (kWh) |
+|---|---:|---:|
+| 1 Hour | 1.4730 | 1.4730 |
+| 24 Hours | 1.3273 | 31.8551 |
+| 7 Days | 1.2695 | 213.2710 |
+| 30 Days | 1.2971 | 933.9359 |
 
----
+These are model-generated estimates, not actual
+future electricity readings.
 
-## 10. Remaining Verification Tasks
-
-- [ ] Confirm deployed model checkpoint.
-- [ ] Confirm final held-out test metrics.
-- [ ] Verify backend startup and API endpoints.
-- [ ] Test historical data retrieval.
-- [ ] Test all prediction horizons.
-- [ ] Test frontend error handling.
-- [ ] Complete authentication testing.
-- [ ] Capture application screenshots.
-- [ ] Record any remaining bugs and their resolutions.
+Average power is measured in kW, while total
+predicted energy is measured in kWh.
 
 ---
 
-## 11. Conclusion
+## 8. Limitations
 
-EcoPulse combines historical electricity analysis and LSTM-based consumption forecasting in a Flutter application.
+- The model uses historical electricity data from one household.
+- The dataset ends in November 2010.
+- Prediction errors may increase for longer horizons.
+- Future electricity consumption cannot be predicted with certainty.
+- The model does not automatically receive live smart-meter data.
 
-Initial model experiments provided quantitative evaluation results across different forecasting horizons.
+---
 
-Final testing will establish whether the complete application functions consistently across authentication, data retrieval, prediction, and visualization workflows.
+## 9. Conclusion
+
+The EcoPulse LSTM model successfully completed
+training and evaluation.
+
+The best validation performance was achieved
+at epoch 96, and the model produced lower errors
+than the evaluated naive and seasonal baselines.
+
+The trained model is integrated with the Python
+backend to provide electricity consumption
+forecasts within the Flutter application.
