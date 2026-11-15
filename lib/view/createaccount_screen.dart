@@ -104,13 +104,20 @@ class CreateAccountState extends State<CreateAccountScreen> {
                         color: ecoGreen,
                       ),
                       SizedBox(width: 10),
-                      Text(
-                        'EcoPulse',
-                        style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: ecoGreen,
+                      // Scale the wordmark down instead of overflowing on
+                      // narrow phones, matching the sign-in screen.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'EcoPulse',
+                            style: TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: ecoGreen,
+                            ),
+                          ),
                         ),
                       ),
                     ],
