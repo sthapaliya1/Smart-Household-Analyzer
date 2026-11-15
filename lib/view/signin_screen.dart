@@ -60,13 +60,18 @@ class SignInState extends State<SignInScreen> {
 
                       SizedBox(width: 10),
 
-                      Text(
-                        'EcoPulse',
-                        style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: ecoGreen,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'EcoPulse',
+                            style: TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: ecoGreen,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -299,16 +304,18 @@ class SignInState extends State<SignInScreen> {
                               const SizedBox(height: 24),
 
                               // Sign Up navigation
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              // Wrap moves the button onto its own line
+                              // instead of overflowing on narrow screens.
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  const Flexible(
-                                    child: Text(
-                                      'New to EcoPulse?',
-                                      style: TextStyle(
-                                        color: Colors.blueGrey,
-                                        fontSize: 13,
-                                      ),
+                                  const Text(
+                                    'New to EcoPulse?',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.blueGrey,
+                                      fontSize: 13,
                                     ),
                                   ),
 

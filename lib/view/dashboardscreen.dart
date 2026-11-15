@@ -77,11 +77,13 @@ class _DashboardScreenstate extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: Text(
+        title: const Text(
           'Dashboard',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: 'Roboto',
-            fontSize: 30,
+            fontSize: 24,
             color: Colors.black,
           ),
         ),
@@ -124,27 +126,39 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                     ),
                   ),
 
-                  InkWell(
-                    onTap: chooseDate,
-                    borderRadius: BorderRadius.circular(8),
+                  Flexible(
+                    child: InkWell(
+                      onTap: chooseDate,
+                      borderRadius: BorderRadius.circular(8),
 
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
 
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.calendar_month, color: Colors.blue),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_month,
+                              color: Colors.blue,
+                            ),
 
-                          const SizedBox(width: 6),
+                            const SizedBox(width: 6),
 
-                          Text(
-                            '${selectedDate.month}/${selectedDate.day}/${selectedDate.year}',
-                            style: const TextStyle(color: Colors.blue),
-                          ),
+                            Flexible(
+                              child: Text(
+                                '${selectedDate.month}/${selectedDate.day}/${selectedDate.year}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.blue),
+                              ),
+                            ),
 
-                          const Icon(Icons.arrow_drop_down, color: Colors.blue),
-                        ],
+                            const Icon(
+                              Icons.arrow_drop_down,
+                              color: Colors.blue,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -175,15 +189,18 @@ class _DashboardScreenstate extends State<DashboardScreen> {
 
                           SizedBox(height: 10),
 
-                          Text('Total Usage'),
+                          Text('Total Usage', textAlign: TextAlign.center),
 
                           SizedBox(height: 8),
 
-                          Text(
-                            '24.5 kWh',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '24.5 kWh',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -214,15 +231,18 @@ class _DashboardScreenstate extends State<DashboardScreen> {
 
                           SizedBox(height: 10),
 
-                          Text('Highest Category'),
+                          Text('Highest Category', textAlign: TextAlign.center),
 
                           SizedBox(height: 8),
 
-                          Text(
-                            'Cooling',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Cooling',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -299,12 +319,14 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                         mainAxisSize: MainAxisSize.min,
 
                         children: const [
-                          Text(
-                            'View Energy Breakdown',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF416DBA),
+                          Flexible(
+                            child: Text(
+                              'View Energy Breakdown',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF416DBA),
+                              ),
                             ),
                           ),
                           SizedBox(width: 8),
@@ -342,11 +364,13 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                     children: [
                       Icon(Icons.bar_chart, color: Colors.blueGrey),
                       SizedBox(width: 10),
-                      Text(
-                        'Usage History',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          'Usage History',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -374,12 +398,14 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'View Usage History',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.blueGrey,
+                          Flexible(
+                            child: Text(
+                              'View Usage History',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.blueGrey,
+                              ),
                             ),
                           ),
 
@@ -418,11 +444,13 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                     children: [
                       Icon(Icons.trending_up, color: Colors.green),
                       SizedBox(width: 10),
-                      Text(
-                        'Energy Prediction',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          'Energy Prediction',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -449,12 +477,14 @@ class _DashboardScreenstate extends State<DashboardScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'View Predictions',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.blueGrey,
+                          Flexible(
+                            child: Text(
+                              'View Predictions',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.blueGrey,
+                              ),
                             ),
                           ),
 
