@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 
 import '../services/prediction_service.dart';
 import '../services/historical_data_service.dart';
+import 'app_theme.dart';
 
 class PredictionScreen extends StatefulWidget {
   const PredictionScreen({super.key});
@@ -309,9 +310,11 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F8F2),
+        color: context.themed(const Color(0xFFF2F8F2), const Color(0xFF1F2A1F)),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+          color: context.themed(Colors.grey.shade300, Colors.white24),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -371,16 +374,16 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     final double maxY = highest > 0 ? highest * 1.25 : 1.0;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: context.backgroundColor,
+        title: Text(
           'Energy Predictions',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 30,
-            color: Colors.black,
+            color: context.textColor,
           ),
         ),
       ),
@@ -410,9 +413,9 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
               padding: const EdgeInsets.all(20),
 
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.black),
+                border: Border.all(color: context.borderColor),
               ),
 
               child: Column(
@@ -444,11 +447,14 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                   OutlinedButton.icon(
                     onPressed: isLoading ? null : chooseDate,
 
-                    icon: const Icon(Icons.calendar_month, color: ecoGreen),
+                    icon: Icon(
+                      Icons.calendar_month,
+                      color: context.ecoGreenColor,
+                    ),
 
                     label: Text(
                       formatDate(selectedDate),
-                      style: const TextStyle(color: Colors.black),
+                      style: TextStyle(color: context.textColor),
                     ),
                   ),
 
@@ -478,7 +484,10 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                           selected: selectedHorizon == option,
 
-                          selectedColor: const Color(0xFFDCEEDC),
+                          selectedColor: context.themed(
+                            const Color(0xFFDCEEDC),
+                            const Color(0xFF2E4A30),
+                          ),
 
                           onSelected: isLoading
                               ? null
@@ -504,7 +513,10 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                     padding: const EdgeInsets.all(12),
 
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF2F8F2),
+                      color: context.themed(
+                        const Color(0xFFF2F8F2),
+                        const Color(0xFF1F2A1F),
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
 
@@ -513,9 +525,9 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                       'The trained LSTM will generate predictions '
                       'using 24 actual hourly readings '
                       'from the selected historical date.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Colors.black87,
+                        color: context.softTextColor,
                       ),
                     ),
                   ),
@@ -591,9 +603,9 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                 padding: const EdgeInsets.all(20),
 
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.cardColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.black),
+                  border: Border.all(color: context.borderColor),
                 ),
 
                 child: Column(
@@ -660,9 +672,9 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                 padding: const EdgeInsets.all(20),
 
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.cardColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.black),
+                  border: Border.all(color: context.borderColor),
                 ),
 
                 child: Column(
@@ -696,10 +708,18 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                       padding: const EdgeInsets.fromLTRB(8, 20, 18, 8),
 
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7FAF7),
+                        color: context.themed(
+                          const Color(0xFFF7FAF7),
+                          const Color(0xFF1A211A),
+                        ),
                         borderRadius: BorderRadius.circular(10),
 
-                        border: Border.all(color: Colors.grey.shade300),
+                        border: Border.all(
+                          color: context.themed(
+                            Colors.grey.shade300,
+                            Colors.white24,
+                          ),
+                        ),
                       ),
 
                       child: LineChart(
@@ -775,14 +795,16 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                               isCurved: values.length > 2,
 
-                              color: ecoGreen,
+                              color: context.ecoGreenColor,
                               barWidth: 3,
 
                               dotData: FlDotData(show: values.length <= 8),
 
                               belowBarData: BarAreaData(
                                 show: true,
-                                color: ecoGreen.withValues(alpha: 0.10),
+                                color: context.ecoGreenColor.withValues(
+                                  alpha: 0.10,
+                                ),
                               ),
                             ),
                           ],
@@ -814,9 +836,9 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
               padding: const EdgeInsets.all(20),
 
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.black),
+                border: Border.all(color: context.borderColor),
               ),
 
               child: Column(
@@ -829,13 +851,17 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                   const SizedBox(height: 16),
 
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.psychology, color: ecoGreen, size: 28),
+                      Icon(
+                        Icons.psychology,
+                        color: context.ecoGreenColor,
+                        size: 28,
+                      ),
 
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
 
-                      Expanded(
+                      const Expanded(
                         child: Text(
                           'Long Short-Term Memory (LSTM)',
                           style: TextStyle(

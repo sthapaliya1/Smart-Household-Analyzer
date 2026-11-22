@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../controller/auth_controller.dart';
+import 'app_theme.dart';
 import 'signin_screen.dart';
 import 'welcomescreen.dart';
 
@@ -30,7 +31,8 @@ class StartDispatcher extends StatelessWidget {
         currentUser = snapshot.data;
 
         if (currentUser == null) {
-          return const SignInScreen();
+          // Sign in always stays in light mode.
+          return Theme(data: lightTheme, child: const SignInScreen());
         }
 
         return const WelcomeScreen();

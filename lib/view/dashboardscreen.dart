@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/historical_data_service.dart';
+import 'app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -11,8 +12,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  static const Color ecoGreen = Color(0xFF09510A);
-
   DateTime selectedDate = DateTime(2006, 12, 17);
 
   bool isLoading = false;
@@ -116,9 +115,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -187,7 +186,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           LinearProgressIndicator(
             value: progress,
             minHeight: 10,
-            backgroundColor: Colors.grey.shade200,
+            backgroundColor: context.themed(
+              Colors.grey.shade200,
+              Colors.white12,
+            ),
             color: barColor,
             borderRadius: BorderRadius.circular(8),
           ),
@@ -208,8 +210,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 12),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black),
+        color: context.cardColor,
+        border: Border.all(color: context.borderColor),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -302,16 +304,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         <String, dynamic>{};
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: context.backgroundColor,
+        title: Text(
           'Dashboard',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 30,
-            color: Colors.black,
+            color: context.textColor,
           ),
         ),
       ),
@@ -336,9 +338,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.black),
+                border: Border.all(color: context.borderColor),
               ),
               child: Row(
                 children: [
@@ -360,16 +362,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.calendar_month, color: ecoGreen),
+                          Icon(
+                            Icons.calendar_month,
+                            color: context.ecoGreenColor,
+                          ),
 
                           const SizedBox(width: 6),
 
                           Text(
                             formatDisplayDate(selectedDate),
-                            style: const TextStyle(color: ecoGreen),
+                            style: TextStyle(color: context.ecoGreenColor),
                           ),
 
-                          const Icon(Icons.arrow_drop_down, color: ecoGreen),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            color: context.ecoGreenColor,
+                          ),
                         ],
                       ),
                     ),
@@ -382,7 +390,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             // Loading indicator
             if (isLoading) ...[
-              const Center(child: CircularProgressIndicator(color: ecoGreen)),
+              Center(
+                child: CircularProgressIndicator(color: context.ecoGreenColor),
+              ),
               const SizedBox(height: 20),
             ],
 
@@ -392,7 +402,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3F3),
+                  color: context.themed(
+                    const Color(0xFFFFF3F3),
+                    const Color(0xFF3B1F1F),
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -426,14 +439,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7E8),
+                    color: context.themed(
+                      const Color(0xFFFFF7E8),
+                      const Color(0xFF3A2F1A),
+                    ),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     'Partial data: $validHours of 24 '
                     'hours have valid readings. '
                     'Totals exclude missing hours.',
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: context.softTextColor,
+                    ),
                   ),
                 ),
 
@@ -478,7 +497,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Expanded(
                       child: buildSummaryCard(
                         icon: Icons.speed,
-                        iconColor: ecoGreen,
+                        iconColor: context.ecoGreenColor,
                         title: 'Average Power',
                         value: '${averagePower.toStringAsFixed(2)} kW',
                       ),
@@ -505,8 +524,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black),
+                  color: context.cardColor,
+                  border: Border.all(color: context.borderColor),
                   borderRadius: BorderRadius.circular(12),
                 ),
 
@@ -583,8 +602,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         );
                       },
 
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
 
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -594,15 +613,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF416DBA),
+                                color: context.linkBlueColor,
                               ),
                             ),
 
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
 
                             Icon(
                               Icons.arrow_forward,
-                              color: Color(0xFF416DBA),
+                              color: context.linkBlueColor,
                               size: 20,
                             ),
                           ],

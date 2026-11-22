@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'app_theme.dart';
+
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -12,25 +14,32 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.backgroundColor,
 
       appBar: AppBar(
         centerTitle: false,
-        backgroundColor: Colors.white70,
+        backgroundColor: context.themed(
+          Colors.white70,
+          const Color(0xFF121212),
+        ),
 
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.energy_savings_leaf, color: Color(0xFF09510A), size: 35),
+            Icon(
+              Icons.energy_savings_leaf,
+              color: context.ecoGreenColor,
+              size: 35,
+            ),
 
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
 
             Text(
               'EcoPulse',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 30,
-                color: Color(0xFF09510A),
+                color: context.ecoGreenColor,
               ),
             ),
           ],
@@ -38,14 +47,16 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
         actions: [
           IconButton(
-            icon: const Icon(Icons.tune, color: Color(0xFF09510A)),
-            onPressed: () {
-              // Settings will be implemented later.
-            },
+            icon: Icon(
+              context.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+              color: context.ecoGreenColor,
+            ),
+            tooltip: context.isDarkMode ? 'Light Mode' : 'Dark Mode',
+            onPressed: toggleDarkMode,
           ),
 
           IconButton(
-            icon: const Icon(Icons.logout, color: Color(0xFF09510A)),
+            icon: Icon(Icons.logout, color: context.ecoGreenColor),
             tooltip: 'Sign Out',
 
             onPressed: () async {
@@ -74,7 +85,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                 ),
 
                 SizedBox(width: 5),
-                Icon(Icons.auto_awesome, color: Color.fromARGB(255, 9, 81, 10)),
+                Icon(Icons.auto_awesome, color: context.ecoGreenColor),
               ],
             ),
             Text(
@@ -91,13 +102,13 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
             const SizedBox(height: 28),
 
             // explore features heading
-            const Text(
+            Text(
               'Explore Features',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 25,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF203D70),
+                color: context.navyColor,
               ),
             ),
 
@@ -117,7 +128,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
               children: [
                 Card(
-                  color: Colors.white,
+                  color: context.cardColor,
                   elevation: 2,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -131,7 +142,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                       Navigator.pushNamed(context, '/dashboard');
                     },
 
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -146,7 +157,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF203D70),
+                            color: context.navyColor,
                           ),
                         ),
                         SizedBox(height: 6),
@@ -161,7 +172,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                 ),
 
                 Card(
-                  color: Colors.white,
+                  color: context.cardColor,
                   elevation: 2,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -175,7 +186,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                       Navigator.pushNamed(context, '/energy-breakdown');
                     },
 
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -190,7 +201,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF203D70),
+                            color: context.navyColor,
                           ),
                         ),
                         SizedBox(height: 6),
@@ -206,7 +217,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
                 // usage History
                 Card(
-                  color: Colors.white,
+                  color: context.cardColor,
                   elevation: 2,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -219,7 +230,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                     onTap: () {
                       Navigator.pushNamed(context, '/usage-history');
                     },
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.history, color: Colors.purple, size: 48),
@@ -230,7 +241,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF203D70),
+                            color: context.navyColor,
                           ),
                         ),
                         SizedBox(height: 6),
@@ -246,7 +257,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
                 // predictions
                 Card(
-                  color: Colors.white,
+                  color: context.cardColor,
                   elevation: 2,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -259,7 +270,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                     onTap: () {
                       Navigator.pushNamed(context, '/predictions');
                     },
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.auto_graph, color: Colors.orange, size: 48),
@@ -270,7 +281,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF203D70),
+                            color: context.navyColor,
                           ),
                         ),
                         SizedBox(height: 6),

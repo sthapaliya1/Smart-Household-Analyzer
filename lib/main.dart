@@ -10,6 +10,7 @@ import 'view/usagehistoryscreen.dart';
 import 'view/predictionscreen.dart';
 import 'view/startdispatcher.dart';
 import 'view/createaccount_screen.dart';
+import 'view/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,33 +25,38 @@ class SmartHouseHoldAnalyzerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    // Rebuilds the app whenever the dark mode icon is pressed.
+    return ValueListenableBuilder<bool>(
+      valueListenable: darkModeNotifier,
+      builder: (context, isDark, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
 
-      title: 'EcoPulse',
+        title: 'EcoPulse',
 
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF09510A)),
-        scaffoldBackgroundColor: Colors.white,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+
+        initialRoute: '/',
+
+        routes: {
+          '/': (context) => const StartDispatcher(),
+
+          // Account creation always stays in light mode.
+          CreateAccountScreen.routeName: (context) =>
+              Theme(data: lightTheme, child: const CreateAccountScreen()),
+
+          '/welcome': (context) => const WelcomeScreen(),
+
+          '/dashboard': (context) => DashboardScreen(),
+
+          '/energy-breakdown': (context) => Energybreakdownscreen(),
+
+          '/usage-history': (context) => UsageHistoryScreen(),
+
+          '/predictions': (context) => PredictionScreen(),
+        },
       ),
-
-      initialRoute: '/',
-
-      routes: {
-        '/': (context) => const StartDispatcher(),
-
-        CreateAccountScreen.routeName: (context) => const CreateAccountScreen(),
-
-        '/welcome': (context) => const WelcomeScreen(),
-
-        '/dashboard': (context) => DashboardScreen(),
-
-        '/energy-breakdown': (context) => Energybreakdownscreen(),
-
-        '/usage-history': (context) => UsageHistoryScreen(),
-
-        '/predictions': (context) => PredictionScreen(),
-      },
     );
   }
 }
