@@ -14,16 +14,13 @@ from historical_data import (
     get_prediction_history,
 )
 
-
-# Initialize FastAPI
 app = FastAPI(
     title="Smart Household Analyzer API",
     description="Electricity analytics and LSTM predictions",
     version="1.0.0",
 )
 
-
-# Allow Flutter Web to access FastAPI locally
+# allow flutter to access FastAPI locally
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):[0-9]+",
@@ -32,15 +29,14 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-
-# LSTM prediction request structure
+# LSTM prediction request
 class PredictionRequest(BaseModel):
     history: List[float]
     last_timestamp: str
     duration: str
 
 
-# Check server status
+# checking the status of the server
 @app.get("/")
 def home():
     return {
@@ -48,7 +44,7 @@ def home():
     }
 
 
-# Generate LSTM predictions
+# generate LSTM predictions
 @app.post("/predict")
 def predict(request: PredictionRequest):
     try:
@@ -71,7 +67,8 @@ def predict(request: PredictionRequest):
         )
 
 
-# Retrieve dashboard measurements for one day
+
+# retrieve measurements of dashboard for one day
 @app.get("/history/day")
 def history_day(date: date):
     try:
@@ -84,7 +81,7 @@ def history_day(date: date):
         )
 
 
-# Retrieve historical usage for a date range
+# retrieve historical usage for the range of data
 @app.get("/history/daily")
 def history_daily(
     start_date: date,
@@ -102,8 +99,7 @@ def history_daily(
             detail=str(error),
         )
 
-
-# Retrieve the 24 historical readings needed by LSTM
+# retreive 24 historical readings
 @app.get("/history/prediction-input")
 def history_prediction_input(date: date):
     try:

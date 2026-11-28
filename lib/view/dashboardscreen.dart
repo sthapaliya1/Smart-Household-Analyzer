@@ -331,7 +331,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
-            // Historical date selection
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 12),
               padding: const EdgeInsets.all(12),
@@ -380,13 +379,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
-            // Loading indicator
             if (isLoading) ...[
               const Center(child: CircularProgressIndicator(color: ecoGreen)),
               const SizedBox(height: 20),
             ],
 
-            // Error message with retry action
             if (errorMessage != null) ...[
               Container(
                 width: double.infinity,
@@ -419,7 +416,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 20),
             ],
 
-            // Display real measurements
             if (data != null) ...[
               if (!isComplete) ...[
                 Container(
@@ -440,7 +436,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 16),
               ],
 
-              // Summary metrics
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
@@ -470,7 +465,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(height: 16),
 
-              // Additional measured metrics
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
@@ -500,7 +494,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(height: 30),
 
-              // Energy overview
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 padding: const EdgeInsets.all(20),
@@ -616,7 +609,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 20),
             ],
 
-            // Usage History navigation
             buildNavigationCard(
               icon: Icons.bar_chart,
               iconColor: Colors.blueGrey,
@@ -630,7 +622,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
-            // Energy Prediction navigation
             buildNavigationCard(
               icon: Icons.trending_up,
               iconColor: Colors.green,

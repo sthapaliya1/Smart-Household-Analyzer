@@ -21,7 +21,7 @@ FORECAST_HORIZONS = {
     "30 Days": 720,
 }
 
-# Load model checkpoint and trained scaler
+# load the predictor and scaler
 checkpoint = torch.load(
     MODEL_PATH,
     map_location="cpu",

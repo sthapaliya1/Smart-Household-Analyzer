@@ -94,7 +94,6 @@ class CreateAccountState extends State<CreateAccountScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // EcoPulse branding
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -118,7 +117,6 @@ class CreateAccountState extends State<CreateAccountScreen> {
 
                   const SizedBox(height: 32),
 
-                  // Create account card
                   Container(
                     padding: const EdgeInsets.all(25),
 

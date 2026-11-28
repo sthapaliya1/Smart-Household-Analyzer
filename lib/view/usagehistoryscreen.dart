@@ -112,7 +112,6 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
         final readings = result['hourly_usage'] as List;
 
         if (period == '1 Hour') {
-          // Last recorded hour of the selected date.
           final target = '${apiDate(date)}T23:00:00';
 
           final matching = readings.where((reading) {
@@ -127,7 +126,6 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
             final reading = matching.first as Map;
             final power = reading['power_kw'];
 
-            // Mean kW over one hour corresponds to kWh.
             values.add(power is num ? power.toDouble() : null);
             completeness.add(power is num);
           }
@@ -339,8 +337,6 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
     );
   }
 
-  // Build separate line segments so missing readings
-  // are not connected by artificial lines.
   List<LineChartBarData> buildChartLines() {
     final segments = <LineChartBarData>[];
     var current = <FlSpot>[];

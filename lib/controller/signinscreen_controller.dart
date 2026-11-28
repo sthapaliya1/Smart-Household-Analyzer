@@ -16,26 +16,19 @@ class SignInScreenController {
 
     if (currentState == null) return;
 
-    // Validate email and password
     if (!currentState.validate()) return;
 
-    // Save the entered values
     currentState.save();
 
-    // Show loading indicator
     state.callSetState(() {
       state.model.inProgress = true;
     });
 
     try {
-      // Authenticate user with Firebase
       await firebaseSignIn(
         email: state.model.email!,
         password: state.model.password!,
       );
-
-      // StartDispatcher listens for authentication
-      // changes and displays the EcoPulse Welcome screen.
     } on FirebaseAuthException catch (e) {
       if (state.mounted) {
         showSnackbar(

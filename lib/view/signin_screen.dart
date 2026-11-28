@@ -48,7 +48,6 @@ class SignInState extends State<SignInScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // EcoPulse branding
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -73,8 +72,6 @@ class SignInState extends State<SignInScreen> {
                   ),
 
                   const SizedBox(height: 32),
-
-                  // Sign In card
                   Container(
                     padding: const EdgeInsets.all(25),
 
@@ -94,7 +91,6 @@ class SignInState extends State<SignInScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Welcome icon
                         Center(
                           child: Container(
                             padding: const EdgeInsets.all(18),
@@ -136,8 +132,6 @@ class SignInState extends State<SignInScreen> {
                         ),
 
                         const SizedBox(height: 28),
-
-                        // Authentication form
                         Form(
                           key: formKey,
 
@@ -257,8 +251,6 @@ class SignInState extends State<SignInScreen> {
                               ),
 
                               const SizedBox(height: 28),
-
-                              // Sign In button
                               SizedBox(
                                 width: double.infinity,
                                 height: 52,
@@ -297,8 +289,6 @@ class SignInState extends State<SignInScreen> {
                               ),
 
                               const SizedBox(height: 24),
-
-                              // Sign Up navigation
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [

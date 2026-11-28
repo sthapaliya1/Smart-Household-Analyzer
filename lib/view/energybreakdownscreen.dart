@@ -15,13 +15,11 @@ class Energybreakdownscreen extends StatefulWidget {
 class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
   static const Color ecoGreen = Color(0xFF09510A);
 
-  // Historical date selection
   DateTime selectedDate = DateTime(2006, 12, 17);
 
   bool dateInitialized = false;
   bool isDateManuallyChanged = false;
 
-  // Loading and API data
   bool isLoading = false;
   String? errorMessage;
 
@@ -29,7 +27,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
 
   int requestNumber = 0;
 
-  // Date comparison
   DateTime? firstComparisonDate;
   DateTime? secondComparisonDate;
 
@@ -41,10 +38,8 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
   Map<String, dynamic>? firstComparisonData;
   Map<String, dynamic>? secondComparisonData;
 
-  // Selected category
   int selectedCategoryIndex = 0;
 
-  // Category names matching FastAPI
   final List<String> categoryNames = [
     'Kitchen',
     'Laundry & Utility',
@@ -59,7 +54,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     Colors.purple,
   ];
 
-  // API address for local development
   static String get apiBaseUrl {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8000';
@@ -72,7 +66,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     baseUrl: apiBaseUrl,
   );
 
-  // Receive selected date from Dashboard if provided.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -86,7 +79,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
 
       dateInitialized = true;
 
-      // Load initial historical data after first frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           loadEnergyData();
@@ -95,7 +87,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Format for FastAPI: YYYY-MM-DD
   String formatApiDate(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -104,12 +95,10 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     return '$year-$month-$day';
   }
 
-  // Format for display: MM/DD/YYYY
   String formatDate(DateTime date) {
     return '${date.month}/${date.day}/${date.year}';
   }
 
-  // Safely convert API numbers
   double getNumber(dynamic value) {
     if (value is num) {
       return value.toDouble();
@@ -118,7 +107,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     return 0.0;
   }
 
-  // Retrieve historical data for selected date
   Future<void> loadEnergyData() async {
     final currentRequest = ++requestNumber;
     final dateToLoad = selectedDate;
@@ -159,7 +147,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Choose date for the main energy breakdown
   Future<void> chooseDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -179,7 +166,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Select the first comparison date
   Future<void> chooseFirstComparisonDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -199,7 +185,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Select the second comparison date
   Future<void> chooseSecondComparisonDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -219,7 +204,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Retrieve real data for both comparison dates
   Future<void> compareEnergyUsage() async {
     if (isComparing) return;
 
@@ -272,7 +256,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     }
   }
 
-  // Reusable section container
   Widget buildSection({
     required Widget child,
     EdgeInsets padding = const EdgeInsets.all(20),
@@ -289,7 +272,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     );
   }
 
-  // Reusable notice for partial or missing data
   Widget buildNotice(String message) {
     return Container(
       width: double.infinity,
@@ -305,7 +287,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     );
   }
 
-  // The original donut chart, now using real measurements
   Widget buildDonutChart(List<double> values, double totalEnergy) {
     return SizedBox(
       width: 240,
@@ -340,7 +321,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     );
   }
 
-  // Legend beside or below the donut
   Widget buildCategoryLegend(List<double> values, double totalEnergy) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +384,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     );
   }
 
-  // Actual two-date consumption bar chart
   Widget buildComparisonChart() {
     final first = firstComparisonData!;
     final second = secondComparisonData!;
@@ -577,7 +556,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     );
   }
 
-  // Tappable category insights
   Widget buildCategoryInsights(List<double> values, double totalEnergy) {
     final selectedValue = values[selectedCategoryIndex];
 
@@ -748,7 +726,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
 
             const SizedBox(height: 20),
 
-            // Selected historical date
             buildSection(
               padding: const EdgeInsets.all(16),
 
@@ -835,7 +812,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
                 const SizedBox(height: 20),
               ],
 
-              // Consumption Distribution
               buildSection(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -921,7 +897,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
               const SizedBox(height: 20),
             ],
 
-            // Comparison of two historical dates
             buildSection(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1025,7 +1000,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
 
             const SizedBox(height: 20),
 
-            // Category insights
             if (data != null && breakdownComplete)
               buildCategoryInsights(categoryUsage, totalEnergy),
 
@@ -1037,7 +1011,6 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
   }
 }
 
-// Custom donut chart painter
 class EnergyDonutPainter extends CustomPainter {
   final List<double> values;
   final List<Color> colors;

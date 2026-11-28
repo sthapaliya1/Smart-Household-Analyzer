@@ -39,9 +39,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.tune, color: Color(0xFF09510A)),
-            onPressed: () {
-              // Settings will be implemented later.
-            },
+            onPressed: () {},
           ),
 
           IconButton(
@@ -90,7 +88,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
             const SizedBox(height: 28),
 
-            // explore features heading
             const Text(
               'Explore Features',
               style: TextStyle(
@@ -103,7 +100,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
             const SizedBox(height: 10),
 
-            // dashboard
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -204,7 +200,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                   ),
                 ),
 
-                // usage History
                 Card(
                   color: Colors.white,
                   elevation: 2,
@@ -244,7 +239,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
                   ),
                 ),
 
-                // predictions
                 Card(
                   color: Colors.white,
                   elevation: 2,

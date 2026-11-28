@@ -47,8 +47,6 @@ class CreateAccountController {
         password: state.model.password!,
       );
 
-      // Firebase auto-signs the new user in. Sign out so StartDispatcher
-      // shows the Sign In screen instead of the Welcome screen.
       await firebaseSignOut();
 
       accountCreated = true;

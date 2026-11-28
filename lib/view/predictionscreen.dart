@@ -15,7 +15,6 @@ class PredictionScreen extends StatefulWidget {
 class _EnergyPredictionsScreenState extends State<PredictionScreen> {
   static const Color ecoGreen = Color(0xFF09510A);
 
-  // Backend URL for Flutter Web, desktop and Android emulator.
   static String get apiBaseUrl {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8000';
@@ -24,17 +23,14 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     return 'http://127.0.0.1:8000';
   }
 
-  // Service for communicating with the trained LSTM.
   late final PredictionService predictionService = PredictionService(
     baseUrl: apiBaseUrl,
   );
 
-  // Service for retrieving actual historical electricity readings.
   late final HistoricalDataService historicalService = HistoricalDataService(
     baseUrl: apiBaseUrl,
   );
 
-  // Default date verified to contain 24 valid hourly readings.
   DateTime selectedDate = DateTime(2007, 1, 20);
 
   String selectedHorizon = '24 Hours';
@@ -45,10 +41,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
   String? errorMessage;
 
   List<double> predictionsKw = [];
-
-  // ---------------------------------------------------------
-  // 1. Historical reference date selection
-  // ---------------------------------------------------------
 
   Future<void> chooseDate() async {
     final picked = await showDatePicker(
@@ -72,7 +64,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     return '${date.month}/${date.day}/${date.year}';
   }
 
-  // Convert selected date to YYYY-MM-DD for FastAPI.
   String formatApiDate(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -80,10 +71,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
     return '$year-$month-$day';
   }
-
-  // ---------------------------------------------------------
-  // 2. Forecast horizon configuration
-  // ---------------------------------------------------------
 
   int get expectedHorizon {
     switch (selectedHorizon) {
@@ -104,10 +91,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     }
   }
 
-  // ---------------------------------------------------------
-  // 3. Retrieve historical data and generate LSTM prediction
-  // ---------------------------------------------------------
-
   Future<void> generatePrediction() async {
     if (isLoading) return;
 
@@ -119,10 +102,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     });
 
     try {
-      // Step 1:
-      // Retrieve the 24 actual hourly electricity readings
-      // for the selected historical reference date.
-
       final historicalResult = await historicalService.getPredictionHistory(
         formatApiDate(selectedDate),
       );
@@ -131,18 +110,11 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
       final lastTimestamp = historicalResult['last_timestamp'];
 
-      // Step 2:
-      // Ensure the backend returned exactly 24 readings
-      // and the timestamp of the last recorded hour.
-
       if (rawHistory is! List ||
           rawHistory.length != 24 ||
           lastTimestamp is! String) {
         throw Exception('Invalid historical input returned by the API.');
       }
-
-      // Step 3:
-      // Convert historical readings into List<double>.
 
       final List<double> history = rawHistory.map((value) {
         if (value is! num) {
@@ -162,17 +134,11 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
       debugPrint('Last historical timestamp: $lastTimestamp');
 
-      // Step 4:
-      // Send actual historical readings to the trained LSTM.
-
       final response = await predictionService.getPrediction(
         history: history,
         lastTimestamp: lastTimestamp,
         duration: selectedHorizon,
       );
-
-      // Step 5:
-      // Read the hourly prediction values returned by FastAPI.
 
       final dynamic responseValues = response['predictions_kw'];
 
@@ -188,9 +154,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
         return value.toDouble();
       }).toList();
 
-      // Step 6:
-      // Validate the number of predicted hours.
-
       if (values.length != expectedHorizon) {
         throw Exception(
           'Expected $expectedHorizon hourly predictions, '
@@ -203,9 +166,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
       }
 
       if (!mounted) return;
-
-      // Step 7:
-      // Update the UI with the generated predictions.
 
       setState(() {
         predictionsKw = values;
@@ -228,14 +188,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
       }
     }
   }
-
-  // ---------------------------------------------------------
-  // 4. Prepare electricity predictions for the chart
-  // ---------------------------------------------------------
-
-  // The LSTM predicts hourly power in kW.
-  // Since each prediction represents one hour,
-  // summing the hourly values produces energy in kWh.
 
   List<double> getChartValues() {
     if (predictionsKw.isEmpty) {
@@ -275,8 +227,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     return values;
   }
 
-  // Generate labels for the forecast chart.
-
   List<String> getChartLabels(int count) {
     if (selectedHorizon == '1 Hour') {
       return ['H1'];
@@ -300,10 +250,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
     return 'daily';
   }
-
-  // ---------------------------------------------------------
-  // 5. Reusable forecast summary card
-  // ---------------------------------------------------------
 
   Widget buildMetricCard(String title, String value) {
     return Container(
@@ -337,30 +283,20 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
     );
   }
 
-  // ---------------------------------------------------------
-  // 6. Main screen
-  // ---------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final List<double> values = getChartValues();
 
     final List<String> labels = getChartLabels(values.length);
 
-    // Predicted total electricity consumption.
-
     final double totalEnergy = predictionsKw.fold(
       0.0,
       (sum, value) => sum + value,
     );
 
-    // Average hourly predicted power.
-
     final double averagePower = predictionsKw.isEmpty
         ? 0
         : totalEnergy / predictionsKw.length;
-
-    // Highest grouped prediction interval.
 
     final double highest = values.isEmpty
         ? 0
@@ -402,9 +338,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
             const SizedBox(height: 20),
 
-            // -------------------------------------------------
-            // FORECAST SETTINGS SECTION
-            // -------------------------------------------------
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -433,7 +366,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Historical date picker.
                   const Text(
                     'Historical Reference Date',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -454,7 +386,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Forecast horizon selection.
                   const Text(
                     'Forecast Horizon',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -498,7 +429,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Information about the selected forecast.
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
@@ -522,7 +452,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Generate prediction button.
                   SizedBox(
                     width: double.infinity,
 
@@ -564,7 +493,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
                     style: TextStyle(fontSize: 12, color: Colors.blueGrey),
                   ),
 
-                  // Display API or prediction errors.
                   if (errorMessage != null) ...[
                     const SizedBox(height: 12),
 
@@ -579,13 +507,7 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
             const SizedBox(height: 20),
 
-            // -------------------------------------------------
-            // FORECAST RESULTS
-            // -------------------------------------------------
             if (showPrediction && predictionsKw.isNotEmpty) ...[
-              // -----------------------------------------------
-              // FORECAST SUMMARY
-              // -----------------------------------------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -652,9 +574,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
               const SizedBox(height: 20),
 
-              // -----------------------------------------------
-              // PREDICTION GRAPH
-              // -----------------------------------------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -806,9 +725,6 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
               const SizedBox(height: 20),
             ],
 
-            // -------------------------------------------------
-            // ABOUT THE PREDICTION MODEL
-            // -------------------------------------------------
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),

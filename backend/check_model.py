@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "lstm_model_cyclical.pth"
 SCALER_PATH = BASE_DIR / "models" / "scaler_cyclical.pkl"
 
-# Check files exist
+
 if not MODEL_PATH.is_file():
     raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
 
@@ -28,11 +28,11 @@ checkpoint = torch.load(
 
 print("Checkpoint loaded successfully")
 
-# Display saved configuration, if present
+# display saved configuration
 if isinstance(checkpoint, dict):
     print("Checkpoint keys:", list(checkpoint.keys()))
 
-# Reconstruct the trained model
+# reconstruct the trained model
 model = LSTMModel(
     input_size=5,
     hidden_size=32,
@@ -40,7 +40,7 @@ model = LSTMModel(
     output_size=1
 )
 
-# Retrieve trained weights
+# retrieve the trained weights
 if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
     state_dict = checkpoint["model_state_dict"]
 else:
@@ -52,7 +52,7 @@ model.eval()
 
 print("LSTM weights loaded successfully")
 
-# Load fitted data scaler
+#load the fitted scaler
 scaler = joblib.load(SCALER_PATH)
 
 print("Scaler loaded successfully")

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 
-# Location of the exported historical dataset
+# give the location of the historical dataset which is exported
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "models" / "hourly_consumption.csv"
 
@@ -16,7 +16,6 @@ MEASUREMENT_COLUMNS = [
     "Sub_metering_2",
     "Sub_metering_3",
 ]
-
 
 def load_historical_data():
     if not DATA_PATH.exists():
@@ -55,12 +54,13 @@ def load_historical_data():
     return data
 
 
-# Load the CSV once when FastAPI starts.
+# load the csv when FastAPI runs
 historical_data = load_historical_data()
 
 
 def get_daily_summary(selected_date: date):
-    # Get the 24 hourly rows for the selected date.
+   
+    # get the 24 hourly rows
     day_start = pd.Timestamp(selected_date)
     day_end = day_start + pd.Timedelta(days=1)
 
@@ -74,7 +74,8 @@ def get_daily_summary(selected_date: date):
             "No historical data exists for this date."
         )
 
-    # Only use hours with valid power measurements.
+
+    # only use hours with has valid measurements
     valid_data = day_data.dropna(
         subset=["Global_active_power"]
     )
@@ -84,8 +85,7 @@ def get_daily_summary(selected_date: date):
             "No reliable electricity readings for this date."
         )
 
-    # Each hourly mean power reading (kW) corresponds
-    # to kWh consumed over that one-hour interval.
+    
     total_kwh = float(
         valid_data["Global_active_power"].sum()
     )
@@ -98,10 +98,7 @@ def get_daily_summary(selected_date: date):
         valid_data["Global_active_power"].max()
     )
 
-    # UCI sub-metering is in Wh for each minute.
-    # An hourly average multiplied by 60 estimates
-    # the Wh consumed during that hour.
-    # Exclude any hour missing a sub-meter reading.
+    
     submeter_data = valid_data.dropna(
         subset=[
             "Sub_metering_1",
@@ -125,8 +122,7 @@ def get_daily_summary(selected_date: date):
     laundry_kwh = submeter_totals["Sub_metering_2"]
     heating_ac_kwh = submeter_totals["Sub_metering_3"]
 
-    # The category breakdown is complete only if
-    # every valid power hour has sub-meter readings.
+   
     breakdown_complete = (
         len(submeter_data) == len(valid_data)
     )
@@ -186,8 +182,7 @@ def get_daily_summary(selected_date: date):
 
 
 def get_prediction_history(selected_date: date):
-    # Forecast begins immediately after the selected day.
-    # We need all 24 hours of that day as LSTM input.
+  
     start = pd.Timestamp(selected_date)
     timestamps = pd.date_range(
         start=start,
