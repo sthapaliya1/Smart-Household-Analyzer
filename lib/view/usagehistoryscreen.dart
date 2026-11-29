@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../services/historical_data_service.dart';
+import 'app_theme.dart';
 
 class UsageHistoryScreen extends StatefulWidget {
   const UsageHistoryScreen({super.key});
@@ -239,9 +240,9 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black),
+        border: Border.all(color: context.borderColor),
       ),
       child: child,
     );
@@ -251,9 +252,11 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F8F2),
+        color: context.themed(const Color(0xFFF2F8F2), const Color(0xFF1F2A1F)),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+          color: context.themed(Colors.grey.shade300, Colors.white24),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -352,7 +355,7 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
         LineChartBarData(
           spots: current,
           isCurved: false,
-          color: ecoGreen,
+          color: context.ecoGreenColor,
           barWidth: 3,
           dotData: const FlDotData(show: true),
           belowBarData: BarAreaData(show: false),
@@ -403,9 +406,14 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
             height: 260,
             padding: const EdgeInsets.fromLTRB(8, 18, 18, 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF7FAF7),
+              color: context.themed(
+                const Color(0xFFF7FAF7),
+                const Color(0xFF1A211A),
+              ),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(
+                color: context.themed(Colors.grey.shade300, Colors.white24),
+              ),
             ),
             child: validValues.isEmpty
                 ? const Center(child: Text('No valid readings available'))
@@ -526,15 +534,15 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: context.backgroundColor,
+        title: Text(
           'Usage History',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 30,
-            color: Colors.black,
+            color: context.textColor,
           ),
         ),
       ),
@@ -586,16 +594,16 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: selectedPeriod == period
                                     ? ecoGreen
-                                    : Colors.white,
+                                    : context.cardColor,
                                 foregroundColor: selectedPeriod == period
                                     ? Colors.white
-                                    : Colors.black,
+                                    : context.textColor,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 2,
                                   vertical: 12,
                                 ),
                                 minimumSize: const Size(0, 44),
-                                side: const BorderSide(color: ecoGreen),
+                                side: BorderSide(color: context.ecoGreenColor),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -618,13 +626,19 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
                     onTap: isLoading ? null : chooseDate,
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_month, color: ecoGreen),
+                        Icon(
+                          Icons.calendar_month,
+                          color: context.ecoGreenColor,
+                        ),
                         const SizedBox(width: 10),
                         Text(
                           formatDate(selectedDate),
                           style: const TextStyle(fontSize: 15),
                         ),
-                        const Icon(Icons.arrow_drop_down, color: ecoGreen),
+                        Icon(
+                          Icons.arrow_drop_down,
+                          color: context.ecoGreenColor,
+                        ),
                       ],
                     ),
                   ),
@@ -635,7 +649,9 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
             const SizedBox(height: 20),
 
             if (isLoading)
-              const Center(child: CircularProgressIndicator(color: ecoGreen)),
+              Center(
+                child: CircularProgressIndicator(color: context.ecoGreenColor),
+              ),
 
             if (errorMessage != null) ...[
               section(

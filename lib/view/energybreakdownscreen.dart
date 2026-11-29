@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/historical_data_service.dart';
+import 'app_theme.dart';
 
 class Energybreakdownscreen extends StatefulWidget {
   const Energybreakdownscreen({super.key});
@@ -13,8 +14,6 @@ class Energybreakdownscreen extends StatefulWidget {
 }
 
 class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
-  static const Color ecoGreen = Color(0xFF09510A);
-
   // Historical date selection
   DateTime selectedDate = DateTime(2006, 12, 17);
 
@@ -281,9 +280,9 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black),
+        border: Border.all(color: context.borderColor),
       ),
       child: child,
     );
@@ -295,12 +294,12 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7E8),
+        color: context.themed(const Color(0xFFFFF7E8), const Color(0xFF3A2F1A)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         message,
-        style: const TextStyle(fontSize: 13, color: Colors.black87),
+        style: TextStyle(fontSize: 13, color: context.softTextColor),
       ),
     );
   }
@@ -461,9 +460,14 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAFBFA),
+            color: context.themed(
+              const Color(0xFFFAFBFA),
+              const Color(0xFF262626),
+            ),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade300),
+            border: Border.all(
+              color: context.themed(Colors.grey.shade300, Colors.white24),
+            ),
           ),
 
           child: Column(
@@ -513,7 +517,7 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: index == 0
-                                          ? ecoGreen
+                                          ? context.ecoGreenColor
                                           : Colors.blue,
                                       borderRadius: const BorderRadius.vertical(
                                         top: Radius.circular(8),
@@ -624,13 +628,16 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: selectedCategoryIndex == index
-                          ? const Color(0xFFE8F3E8)
-                          : Colors.white,
+                          ? context.themed(
+                              const Color(0xFFE8F3E8),
+                              const Color(0xFF213A23),
+                            )
+                          : context.cardColor,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: selectedCategoryIndex == index
-                            ? ecoGreen
-                            : Colors.black,
+                            ? context.ecoGreenColor
+                            : context.borderColor,
                       ),
                     ),
 
@@ -717,16 +724,16 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: context.backgroundColor,
+        title: Text(
           'Energy Breakdown',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 30,
-            color: Colors.black,
+            color: context.textColor,
           ),
         ),
       ),
@@ -772,19 +779,25 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.calendar_month, color: ecoGreen),
+                            Icon(
+                              Icons.calendar_month,
+                              color: context.ecoGreenColor,
+                            ),
 
                             const SizedBox(width: 6),
 
                             Text(
                               formatDate(selectedDate),
-                              style: const TextStyle(
-                                color: ecoGreen,
+                              style: TextStyle(
+                                color: context.ecoGreenColor,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
 
-                            const Icon(Icons.arrow_drop_down, color: ecoGreen),
+                            Icon(
+                              Icons.arrow_drop_down,
+                              color: context.ecoGreenColor,
+                            ),
                           ],
                         ),
                       ),
@@ -806,7 +819,9 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
             const SizedBox(height: 20),
 
             if (isLoading) ...[
-              const Center(child: CircularProgressIndicator(color: ecoGreen)),
+              Center(
+                child: CircularProgressIndicator(color: context.ecoGreenColor),
+              ),
 
               const SizedBox(height: 20),
             ],
@@ -1001,8 +1016,10 @@ class _EnergyBreakdownScreenState extends State<Energybreakdownscreen> {
                   if (isComparing) ...[
                     const SizedBox(height: 20),
 
-                    const Center(
-                      child: CircularProgressIndicator(color: ecoGreen),
+                    Center(
+                      child: CircularProgressIndicator(
+                        color: context.ecoGreenColor,
+                      ),
                     ),
                   ],
 
