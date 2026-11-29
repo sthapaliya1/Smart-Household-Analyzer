@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
+import '../controller/session_controller.dart';
 import 'app_theme.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -87,7 +86,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
               color: context.ecoGreenColor,
             ),
             tooltip: context.isDarkMode ? 'Light Mode' : 'Dark Mode',
-            onPressed: toggleDarkMode,
+            onPressed: sessionController.toggleDarkMode,
           ),
 
           IconButton(
@@ -95,7 +94,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
             tooltip: 'Sign Out',
 
             onPressed: () async {
-              await FirebaseAuth.instance.signOut();
+              await sessionController.signOut();
 
               if (!context.mounted) return;
 

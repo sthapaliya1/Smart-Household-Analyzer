@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
-import '../controller/auth_controller.dart';
+import '../controller/session_controller.dart';
 import 'app_theme.dart';
 import 'signin_screen.dart';
 import 'welcomescreen.dart';
@@ -13,24 +12,26 @@ class StartDispatcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.hasError) {
+    return ListenableBuilder(
+      listenable: sessionController,
+      builder: (context, _) {
+        if (sessionController.authFailed) {
           return const Scaffold(
             body: Center(child: Text('Unable to check authentication status.')),
           );
         }
 
-        currentUser = snapshot.data;
+        // Wait until Firebase says who is signed in, and for a signed-in
+        // account, until its saved theme is applied. This avoids a flash
+        // of light mode before a dark mode account's setting loads.
+        if (!sessionController.authChecked ||
+            !sessionController.settingsLoaded) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-        if (currentUser == null) {
+        if (sessionController.user == null) {
           // Sign in always stays in light mode.
           return Theme(data: lightTheme, child: const SignInScreen());
         }

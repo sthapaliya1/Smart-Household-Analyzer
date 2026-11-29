@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-// Dark mode setting. It only lives in memory, so the app always starts
-// in light mode after it is fully closed or restarted.
+// The theme currently shown. SessionController sets it from the signed-in
+// account's saved settings in Firestore and resets it on sign out.
+// To change it, call sessionController.toggleDarkMode() so it is saved.
 final ValueNotifier<bool> darkModeNotifier = ValueNotifier<bool>(false);
-
-void toggleDarkMode() {
-  darkModeNotifier.value = !darkModeNotifier.value;
-}
 
 const Color _ecoGreen = Color(0xFF09510A);
 
