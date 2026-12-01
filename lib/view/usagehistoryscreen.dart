@@ -296,31 +296,44 @@ class _UsageHistoryScreenState extends State<UsageHistoryScreen> {
             style: const TextStyle(fontSize: 14, color: Colors.blueGrey),
           ),
           const SizedBox(height: 20),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 15,
-            mainAxisSpacing: 15,
-            childAspectRatio: 2.5,
-            children: [
-              metricCard(
-                'Total Energy',
-                '${totalEnergy.toStringAsFixed(2)} kWh',
-              ),
-              metricCard(
-                'Average / $intervalName',
-                '${averageEnergy.toStringAsFixed(2)} kWh',
-              ),
-              metricCard(
-                'Highest Usage',
-                '${highestEnergy.toStringAsFixed(2)} kWh',
-              ),
-              metricCard(
-                'Lowest Usage',
-                '${lowestEnergy.toStringAsFixed(2)} kWh',
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) => GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              // Phones: fixed tile height so the cards can't get too short
+              // for their text. Wider screens keep the original ratio.
+              gridDelegate: constraints.maxWidth < 500
+                  ? const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      mainAxisExtent: 96,
+                    )
+                  : const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 15,
+                      mainAxisSpacing: 15,
+                      childAspectRatio: 2.5,
+                    ),
+              children: [
+                metricCard(
+                  'Total Energy',
+                  '${totalEnergy.toStringAsFixed(2)} kWh',
+                ),
+                metricCard(
+                  'Average / $intervalName',
+                  '${averageEnergy.toStringAsFixed(2)} kWh',
+                ),
+                metricCard(
+                  'Highest Usage',
+                  '${highestEnergy.toStringAsFixed(2)} kWh',
+                ),
+                metricCard(
+                  'Lowest Usage',
+                  '${lowestEnergy.toStringAsFixed(2)} kWh',
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Text(

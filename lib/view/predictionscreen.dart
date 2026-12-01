@@ -632,31 +632,45 @@ class _EnergyPredictionsScreenState extends State<PredictionScreen> {
 
                     const SizedBox(height: 20),
 
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
+                    LayoutBuilder(
+                      builder: (context, constraints) => GridView(
+                        shrinkWrap: true,
 
-                      physics: const NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
 
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 2.4,
+                        // Phones: fixed tile height so the cards can't get too
+                        // short for their text. Wider screens keep the
+                        // original ratio.
+                        gridDelegate: constraints.maxWidth < 500
+                            ? const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                mainAxisExtent: 96,
+                              )
+                            : const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 2.4,
+                              ),
 
-                      children: [
-                        buildMetricCard(
-                          'Estimated Total',
-                          '${totalEnergy.toStringAsFixed(2)} kWh',
-                        ),
+                        children: [
+                          buildMetricCard(
+                            'Estimated Total',
+                            '${totalEnergy.toStringAsFixed(2)} kWh',
+                          ),
 
-                        buildMetricCard(
-                          'Average Power',
-                          '${averagePower.toStringAsFixed(2)} kW',
-                        ),
+                          buildMetricCard(
+                            'Average Power',
+                            '${averagePower.toStringAsFixed(2)} kW',
+                          ),
 
-                        buildMetricCard('Peak Interval', labels[peakIndex]),
+                          buildMetricCard('Peak Interval', labels[peakIndex]),
 
-                        buildMetricCard('Model Status', 'Connected'),
-                      ],
+                          buildMetricCard('Model Status', 'Connected'),
+                        ],
+                      ),
                     ),
                   ],
                 ),
