@@ -52,7 +52,7 @@ Its responsibilities include:
 - Connecting prediction requests with LSTM inference
 - Returning responses to the Flutter application
 
-**API framework:** To be confirmed from `main.py`.
+**API framework:** FastAPI, served by Uvicorn.
 
 ### 3.2 `backend/predictor.py`
 
@@ -175,9 +175,17 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Start the backend using the configured application startup command.
+Start the backend from inside the `backend` folder:
 
-**Backend startup command:** To verify from `main.py`.
+```bash
+python -m uvicorn main:app --reload --port 8000
+```
+
+Leave this terminal open while you use the app. To check that the backend is running, open <http://127.0.0.1:8000/>. It should show:
+
+```json
+{"message": "Smart Household Analyzer API is running"}
+```
 
 ### Flutter Frontend
 

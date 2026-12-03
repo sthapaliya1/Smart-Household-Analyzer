@@ -353,9 +353,10 @@ EcoPulse distinguishes two types of energy information.
 - Python
 - Git
 - Visual Studio Code or Android Studio
-- A supported Flutter device or emulator
-- Access to the authorized Firebase project
-- Required model artifacts and historical data resources
+- Google Chrome or an Android emulator (Firebase is set up for web and Android only)
+- An internet connection, which Firebase sign-in needs
+
+The trained model, the dataset, and the Firebase settings are already in this repository. No API keys are needed.
 
 ### 1. Clone the Repository
 
@@ -383,13 +384,25 @@ Navigate to the backend directory:
 cd backend
 ```
 
-Create a Python virtual environment:
+Create a Python virtual environment with **Python 3.12**. On Windows:
 
-```bash
-python3 -m venv .venv
+```powershell
+py -3.12 -m venv .venv
 ```
 
-Activate it on macOS or Linux:
+On macOS or Linux:
+
+```bash
+python3.12 -m venv .venv
+```
+
+Activate it. On Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
 
 ```bash
 source .venv/bin/activate
@@ -401,35 +414,35 @@ Install the backend dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Start the backend using the command appropriate to the API framework and application entry point configured in `backend/main.py`.
+Start the backend from inside the `backend` folder:
 
-Ensure the trained model and required historical data files are available in their expected locations.
+```bash
+python -m uvicorn main:app --reload --port 8000
+```
+
+Leave this terminal open while you use the app. To check that the backend is running, open <http://127.0.0.1:8000/>. It should show:
+
+```json
+{"message": "Smart Household Analyzer API is running"}
+```
+
+The backend loads `lstm_model_cyclical.pth`, `scaler_cyclical.pkl`, and `hourly_consumption.csv` from `backend/models/`.
 
 ### 5. Configure Firebase
 
-Configure Firebase for the application using the authorized team project.
+The repository already includes settings for the team's Firebase project, so you can skip this step for a normal run. Create an account inside the app to sign in.
 
-If FlutterFire configuration is required:
+To use a different Firebase project instead, run:
 
 ```bash
 flutterfire configure
 ```
 
-Ensure the Email/Password authentication provider is enabled in the Firebase Console.
+Then turn on the Email/Password sign-in provider in that project's Firebase Console.
 
 ### 6. Run the Flutter Application
 
-Return to the project root:
-
-```bash
-cd ..
-```
-
-For a connected device:
-
-```bash
-flutter run
-```
+Open a **second terminal** in the project root (`Smart-Household-Analyzer`).
 
 For Flutter web:
 
@@ -437,9 +450,13 @@ For Flutter web:
 flutter run -d chrome
 ```
 
-Make sure the backend is accessible from the selected device or emulator.
+For a running Android emulator:
 
-**Configuration note:** Backend address, port, API routes, and the exact backend startup command must match the project's actual configuration. A localhost address on a physical mobile device generally refers to that device, not the development computer.
+```bash
+flutter run
+```
+
+**Backend address:** The app looks for the backend on port 8000. It uses `127.0.0.1` on the web and `10.0.2.2` on Android, which is how an emulator reaches your computer. A physical phone cannot use these addresses without changing `apiBaseUrl` in the four data screens.
 
 ---
 
