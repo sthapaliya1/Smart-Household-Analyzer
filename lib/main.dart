@@ -25,7 +25,7 @@ class SmartHouseHoldAnalyzerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuilds the app whenever the dark mode icon is pressed.
+    // Rebuilds app whenever the dark mode icon is pressed.
     return ValueListenableBuilder<bool>(
       valueListenable: darkModeNotifier,
       builder: (context, isDark, _) => MaterialApp(
@@ -42,7 +42,6 @@ class SmartHouseHoldAnalyzerApp extends StatelessWidget {
         routes: {
           '/': (context) => const StartDispatcher(),
 
-          // Account creation always stays in light mode.
           CreateAccountScreen.routeName: (context) =>
               Theme(data: lightTheme, child: const CreateAccountScreen()),
 

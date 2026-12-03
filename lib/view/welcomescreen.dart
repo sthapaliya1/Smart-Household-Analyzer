@@ -12,7 +12,6 @@ class WelcomeScreen extends StatefulWidget {
   State<StatefulWidget> createState() => _WelcomeScreenstate();
 }
 
-/// Data for one "Explore Features" entry.
 class _Feature {
   final String label;
   final IconData icon;
@@ -34,10 +33,8 @@ const List<_Feature> _features = [
   _Feature('Predictions', Icons.auto_graph, Colors.orange, '/predictions'),
 ];
 
-/// Below this width the features show as a ListTile list instead of a grid.
+/// _narrowBreakpoint has features as a ListTile instead of a grid.
 const double _narrowBreakpoint = 600;
-
-/// Content never stretches wider than this on large displays.
 const double _maxContentWidth = 1100;
 
 class _WelcomeScreenstate extends State<WelcomeScreen> {
@@ -59,7 +56,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.energy_savings_leaf, //icon for app
+              Icons.energy_savings_leaf,
               color: context.ecoGreenColor,
               size: 40,
             ),
@@ -120,9 +117,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _maxContentWidth,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: _maxContentWidth),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -134,7 +129,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
                       const SizedBox(height: 16),
 
-                      // Image scales with the screen rather than a fixed 500px.
+                      // Image scales with screen
                       ConstrainedBox(
                         constraints: BoxConstraints(
                           maxHeight: math.min(screenHeight * 0.45, 500),
@@ -147,7 +142,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
 
                       const SizedBox(height: 28),
 
-                      // explore features heading
                       Text(
                         'Explore Features',
                         textAlign: TextAlign.center,
@@ -225,8 +219,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
     final double subtitleSize = isCompact ? 14 : 16;
 
     return Center(
-      // Keeps lines a readable length instead of one long line across a
-      // landscape phone or a desktop window.
+      //Welcome text 
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: Padding(
@@ -270,8 +263,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
     side: const BorderSide(color: Colors.blueGrey, width: 2),
   );
 
-  /// Small screens: one ListTile per row. ListTile sizes itself to its
-  /// content, so it can't overflow and long labels wrap.
+  //Small screens have one ListTile per row. ListTile resizes self
   Widget _buildFeatureList(BuildContext context) {
     return Column(
       children: [
@@ -308,8 +300,6 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
     );
   }
 
-  /// Wider screens: grid with a fixed tile height (mainAxisExtent) instead of
-  /// an aspect ratio, so tiles never get too short to fit their content.
   Widget _buildFeatureGrid(BuildContext context, double width) {
     final crossAxisCount = width >= 900 ? 4 : 2;
 
@@ -335,8 +325,7 @@ class _WelcomeScreenstate extends State<WelcomeScreen> {
             onTap: () => Navigator.pushNamed(context, feature.route),
             child: Padding(
               padding: const EdgeInsets.all(12),
-              // scaleDown keeps the content inside the tile even with
-              // large system font sizes.
+              // scaleDown keeps contents from overflowing
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(

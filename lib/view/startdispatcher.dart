@@ -31,7 +31,7 @@ class StartDispatcher extends StatelessWidget {
         currentUser = snapshot.data;
 
         if (currentUser == null) {
-          // Sign in always stays in light mode.
+          // Sign in always in light mode.
           return Theme(data: lightTheme, child: const SignInScreen());
         }
 
