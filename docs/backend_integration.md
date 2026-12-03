@@ -157,13 +157,25 @@ Navigate to the backend directory:
 cd backend
 ```
 
-Create a virtual environment:
+Create a Python virtual environment with **Python 3.12**. On Windows:
 
-```bash
-python3 -m venv .venv
+```powershell
+py -3.12 -m venv .venv
 ```
 
-Activate it on macOS or Linux:
+On macOS or Linux:
+
+```bash
+python3.12 -m venv .venv
+```
+
+Activate it. On Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
 
 ```bash
 source .venv/bin/activate

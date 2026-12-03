@@ -66,7 +66,7 @@ EcoPulse incorporates an LSTM neural network trained to model temporal patterns 
 The prediction functionality supports four forecast horizons:
 
 | Prediction Horizon | Description |
-|---|---|
+| --- | --- |
 | 1 Hour | Short-term electricity consumption forecast |
 | 24 Hours | Next-day electricity consumption forecast |
 | 7 Days | Weekly electricity consumption forecast |
@@ -87,7 +87,7 @@ Prediction functionality includes:
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
-|---|---|
+| --- | --- |
 | Flutter | Cross-platform application development |
 | Dart | Frontend interface and application logic |
 | Firebase Authentication | User authentication and account management |
@@ -154,7 +154,7 @@ Additional model artifacts, services, and notebook files depend on the checked-i
 ### Important Application Components
 
 | Component | Responsibility |
-|---|---|
+| --- | --- |
 | `backend/main.py` | Backend application and request handling |
 | `backend/predictor.py` | LSTM prediction functionality |
 | `backend/historical_data.py` | Historical electricity data handling |
@@ -174,7 +174,7 @@ EcoPulse uses the **Individual Household Electric Power Consumption** dataset pr
 ### Dataset Information
 
 | Property | Description |
-|---|---|
+| --- | --- |
 | Source | UCI Machine Learning Repository |
 | Collection period | December 2006 – November 2010 |
 | Original frequency | Minute-level measurements |
@@ -186,7 +186,7 @@ EcoPulse uses the **Individual Household Electric Power Consumption** dataset pr
 ### Important Dataset Attributes
 
 | Attribute | Description |
-|---|---|
+| --- | --- |
 | Global Active Power | Household active power consumption (kW) |
 | Global Reactive Power | Household reactive power consumption (kvar) |
 | Voltage | Voltage measurements (V) |
@@ -245,7 +245,7 @@ The developed model includes:
 - LSTM-based sequential processing
 - Hidden-state representation of historical electricity patterns
 - Two stacked LSTM layers
-- Hidden size of 64 units
+- Hidden size of 32 units
 - A fully connected output layer
 - Mean Squared Error (MSE) loss
 - Adam optimizer
@@ -273,7 +273,7 @@ Actual stopping time depends on validation performance.
 The model is evaluated using multiple regression metrics.
 
 | Metric | Description |
-|---|---|
+| --- | --- |
 | MAE | Mean absolute prediction error |
 | RMSE | Root mean squared prediction error |
 | MAPE | Mean absolute percentage error |
@@ -349,8 +349,8 @@ EcoPulse distinguishes two types of energy information.
 
 ### Prerequisites
 
-- Flutter SDK and Dart
-- Python
+- Flutter SDK with Dart 3.9.2 or newer
+- Python 3.12
 - Git
 - Visual Studio Code or Android Studio
 - Google Chrome or an Android emulator (Firebase is set up for web and Android only)
@@ -542,7 +542,6 @@ Not every category displayed by the user interface corresponds to an independent
 - [x] Implement multi-horizon prediction support
 - [x] Merge the integration work into the main GitHub branch
 
-
 ### Future Improvements
 
 - [ ] Integrate real-time electricity data
@@ -599,7 +598,6 @@ EcoPulse aims to:
 - Encourage more informed energy management decisions.
 
 ---
-
 
 ### 🌿 EcoPulse
 

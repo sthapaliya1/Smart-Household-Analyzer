@@ -81,7 +81,6 @@ These include:
 - Hour sine and cosine
 - Day-of-week sine and cosine
 
-
 **Example: Hour of Day Cyclical Encoding**
 
 The hour of day is transformed using sine and cosine functions:
@@ -135,7 +134,7 @@ The developed architecture uses:
 | Parameter             | Configuration                |
 | --------------------- | ---------------------------- |
 | Model type            | LSTM                         |
-| Hidden size           | 64                           |
+| Hidden size           | 32                           |
 | Number of LSTM layers | 2                            |
 | Batch first           | True                         |
 | Output layer          | Fully connected linear layer |
@@ -163,6 +162,8 @@ During training:
 5. Validation loss is monitored after each epoch.
 
 ### Training Configuration
+
+**Note:** These settings were recorded from a training run that used 64 hidden units. The model file in this repository, `lstm_model_cyclical.pth`, has 32 hidden units. Its exact training settings are not recorded here.
 
 | Hyperparameter          | Tuned configuration |
 | ----------------------- | ------------------- |
@@ -251,7 +252,6 @@ The Flutter prediction screen displays the returned information to the user.
 Integration details are documented in `backend_integration.md`.
 
 ---
-
 
 ## 9. Future Improvements
 

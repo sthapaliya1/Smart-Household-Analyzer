@@ -14,6 +14,26 @@ It also supports forecasting over four durations:
 
 ---
 
+**Two models:** The model in the app
+(`lstm_model_cyclical.pth`) has 32 hidden units. Its scores
+are in the table just below. The settings and scores in
+Sections 2 to 7 were recorded from a training run listed
+with 64 hidden units, so they may not match the app.
+
+### Test results for the model in the app (32 units)
+
+These use every usable hour in the last 15% of the data
+(April 24 to November 26, 2010), predicting one hour ahead.
+
+| Metric | LSTM | Naive Baseline |
+|---|---:|---:|
+| MAE (kW) | 0.353 | 0.389 |
+| RMSE (kW) | 0.492 | 0.588 |
+| R² Score | 0.525 | 0.320 |
+| Within ±0.5 kW | 74.9% | 68.9% |
+
+---
+
 ## 2. Model Configuration
 
 | Parameter | Value |
@@ -22,7 +42,7 @@ It also supports forecasting over four durations:
 | Input sequence length | 24 hours |
 | Input features | 5 (verify feature_columns) |
 | LSTM layers | 2 |
-| Hidden size | 64 |
+| Hidden size | 32 in the app; 64 in the recorded run |
 | Optimizer | Adam |
 | Learning rate | 0.0005 |
 | Loss function | Mean Squared Error |
